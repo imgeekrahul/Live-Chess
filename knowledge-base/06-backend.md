@@ -135,7 +135,7 @@ interface PubSub {
   subscribe(pattern: string, handler: (channel: string, msg: unknown) => void): Promise<() => void>;
 }
 ```
-`createStore()` returns the **Redis** implementation if `REDIS_URL` is set, otherwise the **in-memory** one (a `Map` + `EventEmitter`). In-memory mode requires `ROLE=all` (single process) and skips leader election.
+`createStoreBundle()` returns the **Redis** implementation (ioredis 5: one command connection, one publish connection, one subscribe connection) if `REDIS_URL` is set, otherwise the **in-memory** one. In-memory mode requires `ROLE=all` (single process) and skips leader election. Boot pings the store and exits after 10 s if it is unreachable (D-70).
 
 ### Leader election
 Only one worker may hold upstream connections (Redis mode only):

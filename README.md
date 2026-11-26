@@ -6,7 +6,7 @@ A calm, watch-only live chess site. Design docs and decisions live in [`knowledg
 
 - Node 26 (`.nvmrc`)
 - pnpm 12 (`npm i -g pnpm`)
-- No database needed for Phase 1: with `REDIS_URL` empty the backend uses an in-memory store.
+- No database needed for Phase 1: with `REDIS_URL` empty the backend uses an in-memory store. Set `REDIS_URL` (e.g. a managed Redis) to run `ROLE=api` and `ROLE=worker` as separate processes.
 
 ## Getting started
 

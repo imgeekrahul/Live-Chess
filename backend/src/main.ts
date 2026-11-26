@@ -1,7 +1,7 @@
 import { buildServer, type App } from './api/http/server.ts';
 import { loadEnv, type Env } from './config/env.ts';
 import { createLogger } from './config/logger.ts';
-import { createStoreBundle } from './store/index.ts';
+import { assertStoreReachable, createStoreBundle } from './store/index.ts';
 import { startWorker, type Worker } from './worker/index.ts';
 
 let env: Env;
@@ -15,6 +15,12 @@ try {
 const logger = createLogger(env);
 const bundle = createStoreBundle(env, logger);
 logger.info({ role: env.ROLE, store: bundle.kind }, 'booting');
+try {
+  await assertStoreReachable(bundle.store);
+} catch (err) {
+  logger.fatal({ err }, 'cannot reach the store (check REDIS_URL)');
+  process.exit(1);
+}
 
 let app: App | undefined;
 let worker: Worker | undefined;

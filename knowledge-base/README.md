@@ -42,7 +42,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Phase 1 part 4 done** (2026-11-27): game page — board, player bars, clocks (frozen in history), move list, navigation, follow-live, flip, gap recovery. 126 tests passing.
 - **Phase 1 part 5 done** (2026-11-27): keyboard shortcuts, `?ply=` deep links, synthesized move sounds (off by default). 132 tests passing.
 - **Phase 1 part 6 done** (2026-11-27): Stockfish 19 lite eval bar + best line (off by default, lazy-loaded, GPL file served separately). 140 tests passing.
-- Next: Phase 1 part 7 — Redis `Store`/`PubSub` implementation (last Phase 1 item).
+- **Phase 1 part 7 done** (2026-11-27): Redis store/pub-sub + worker leader lock; `ROLE=api`/`ROLE=worker` split works over Redis (tested with ioredis-mock). 156 tests passing. **Phase 1 complete.**
+- Next: Phase 2 — decide Redis/Postgres hosting (Homebrew vs Upstash/Neon), then the Lichess Broadcast adapter.
 
 ## Design principles
 

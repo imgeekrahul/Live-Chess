@@ -2,6 +2,17 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 1 part 7 (Redis store)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-67 | Client & test double | **ioredis 5.11** (not 6) so it matches **ioredis-mock 8** (in-process Redis used by tests; peer `ioredis@^5`). No Redis install needed to test. | No local Redis (D-9); keep the mock faithful. Revisit when ioredis-mock supports v6. |
+| D-68 | Fan-out across API instances | Each API instance `PSUBSCRIBE`s `live:*` and forwards to its own Socket.IO rooms (the existing bridge). **No `@socket.io/redis-adapter`/emitter.** | Already built and tested; every instance gets every message, which is fine at Phase 1–2 scale (KB 10 "pick one approach"). |
+| D-69 | Leader lock | `SET worker:leader <uuid> NX PX 15000`, renewed every 5 s with a **compare-and-pexpire Lua script**; released with compare-and-delete on shutdown. Lock lost or Redis error during renewal → **step down and stop sources**. Sources (and the ingestor) are rebuilt on each election. | KB 06; never two leaders, never delete someone else's lock. |
+| D-70 | Boot & errors | Boot **pings the store and exits 1 after 10 s** if unreachable; Redis connection errors are logged **once per outage** per connection (ioredis keeps retrying). | Fail fast (D-27) without log spam. |
+| D-71 | Keys & prefix | KB 08 names (`game:{id}:state`, `featured`, `worker:leader`), JSON strings; optional **`REDIS_PREFIX`** applied to keys and channels. Finished games keep the 24 h TTL; a plain `setGame` clears it. | Share one managed Redis between environments/apps safely. |
+| D-72 | Verification | Unit tests (store, pub/sub, leader) + an **API/worker split test**: separate bundles talking only through Redis, real HTTP + socket. Not yet run against a real Redis server. | No Redis available locally; first real run when hosting is chosen (Phase 2). |
+
 ## 2026-11-27 — Phase 1 part 6 (engine eval bar)
 
 | # | Topic | Decision | Why |

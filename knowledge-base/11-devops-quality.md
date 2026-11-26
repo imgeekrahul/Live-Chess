@@ -25,7 +25,8 @@ NODE_ENV=development
 ROLE=all                         # all | api | worker
 PORT=4000
 DATABASE_URL=                    # Phase 2+  e.g. postgresql://chess:chess@localhost:5432/chess
-REDIS_URL=                       # empty → in-memory store (single process, ROLE=all)
+REDIS_URL=                       # empty → in-memory store (single process, ROLE=all); set → Redis, any ROLE
+REDIS_PREFIX=                    # optional key/channel prefix, e.g. liveboard:
 LICHESS_TOKEN=                   # personal API token (no scopes needed for public data)
 LICHESS_CONTACT=                 # appended to User-Agent: LiveBoard/0.1 (+contact)
 LICHESS_TV_ENABLED=              # default on (off in tests)

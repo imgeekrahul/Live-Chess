@@ -7,6 +7,7 @@ import { DEFAULT_FIXTURES, ReplaySource } from '../sources/replay.ts';
 import type { Source } from '../sources/types.ts';
 import type { StoreBundle } from '../store/index.ts';
 import { Ingestor } from './ingestor.ts';
+import { LeaderElection } from './leader.ts';
 
 export interface Worker {
   stop(): Promise<void>;
@@ -25,8 +26,9 @@ type WorkerEnv = Pick<
 
 export const userAgent = (contact?: string) => `${APP_NAME}/0.1${contact ? ` (+${contact})` : ''}`;
 
-export async function startWorker(
-  { store, pubsub }: StoreBundle,
+/** Ingestor + every enabled source. Started by the leader only in Redis mode. */
+export async function startSources(
+  { store, pubsub }: Pick<StoreBundle, 'store' | 'pubsub'>,
   env: WorkerEnv,
   logger: Logger,
 ): Promise<Worker> {
@@ -60,13 +62,42 @@ export async function startWorker(
   }
 
   for (const s of sources) await s.start(ingestor);
-  logger.info({ sources: sources.map((s) => s.name) }, 'worker started');
+  logger.info({ sources: sources.map((s) => s.name) }, 'sources started');
 
   return {
     async stop() {
       await Promise.all(sources.map((s) => s.stop()));
       await ingestor.stop();
-      logger.info('worker stopped');
+      logger.info('sources stopped');
     },
   };
+}
+
+/**
+ * Memory mode: run the sources directly (single process). Redis mode: run them only while
+ * this instance holds the `worker:leader` lock (KB 06), so two workers never double-ingest.
+ */
+export async function startWorker(
+  bundle: StoreBundle,
+  env: WorkerEnv,
+  logger: Logger,
+): Promise<Worker> {
+  if (bundle.kind === 'memory') return startSources(bundle, env, logger);
+
+  let running: Worker | undefined;
+  const election = new LeaderElection({
+    redis: bundle.redis,
+    key: bundle.keys.leader,
+    logger: logger.child({ mod: 'leader' }),
+    onElected: async () => {
+      running = await startSources(bundle, env, logger);
+    },
+    onDemoted: async () => {
+      await running?.stop();
+      running = undefined;
+    },
+  });
+  await election.start();
+  if (!election.isLeader) logger.info('another worker holds the leader lock; standing by');
+  return { stop: () => election.stop() };
 }

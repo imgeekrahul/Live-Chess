@@ -17,7 +17,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] `domain/pgn.ts` + `domain/diff.ts` + `domain/gameState.ts` (reducer) with unit tests (append / reset / none, clocks).
 - [x] **Replay adapter** (fake live game from PGN, simulated clocks, restarts as a new game).
 - [x] Lichess TV adapter: Top rated + Blitz/Rapid/Classical (channel poll + per-game streams, D-37), with reconnect, backoff, watchdog, 429 cooldown. Verified against live lichess.org.
-- [ ] **Redis implementation** of `Store`/`PubSub` (ioredis) behind the existing interface.
+- [x] **Redis implementation** of `Store`/`PubSub` (ioredis) behind the existing interface + worker leader lock; API/worker split tested with ioredis-mock (real Redis run pending, D-72).
 - [x] Store state + pub/sub (in-memory); Ingestor (ordered per game, throttled home updates); Socket.IO `/live` with `game:subscribe`, `home:subscribe`, 20-subscription cap.
 - [x] `GET /api/games/:id`, `GET /api/live` (featured list).
 - [x] React home page: featured games grid of live mini boards (live via `home:update`, skeletons, empty/error states).

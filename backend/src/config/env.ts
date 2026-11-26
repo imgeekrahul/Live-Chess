@@ -24,6 +24,12 @@ const EnvSchema = z
       )
       .pipe(z.array(z.url()).min(1)),
     REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
+    /** Optional key/channel prefix, e.g. `liveboard:`, when sharing a Redis with other apps. */
+    REDIS_PREFIX: z
+      .string()
+      .max(64)
+      .regex(/^[A-Za-z0-9:_-]*$/)
+      .default(''),
     LICHESS_TOKEN: optional(z.string()),
     /** Fake-live replay of PGN fixtures. Defaults to on, except in production. */
     REPLAY_ENABLED: optional(
