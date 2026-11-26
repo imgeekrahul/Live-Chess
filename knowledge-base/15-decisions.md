@@ -2,6 +2,17 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 1 part 6 (engine eval bar)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-61 | Engine licence (**owner decision**) | Use **Stockfish (GPL-3.0) as a separate, unmodified file** served at `/engine/`, talking to it only via UCI messages to a Web Worker. Ship its licence at `/engine/COPYING.txt`; credit + source links on the About page. Our own code keeps its licence. | Common practice for in-browser Stockfish; keeps the frontend permissive (same goal as D-14). *Not legal advice — re-check before a commercial launch.* |
+| D-62 | Engine build (**owner decision**) | **stockfish.js 19 "lite, single-threaded"** (`stockfish-19-lite-single.js` + `.wasm`, ~1.9 MB). No COOP/COEP headers needed. | Fast to download, works everywhere; still far stronger than humans. Full build is ~95 MB; multi-threaded needs cross-origin isolation. |
+| D-63 | Serving the engine | A small Vite plugin (`frontend/engine.plugin.ts`) serves the files from `node_modules/stockfish` in dev and **emits them as build assets** (`dist/engine/…`). Not committed to git, not bundled. | No binary in the repo; versioned by the npm pin. |
+| D-64 | Loading | Off by default; switch in the game page's engine panel, persisted in `settings.engine`. When on, `EngineRunner` (React.lazy: engine client + chess.js) loads, and the Worker fetches the engine. **First load unchanged** (chess.js stays out of the main bundle). | KB 09 performance budget. |
+| D-65 | Analysis | `go depth 18`, Hash 32 MB, one search at a time (`stop` → wait for `bestmove` → next position). Scores shown from **white's** view (`+0.34`, `#3`); bar uses Lichess's win-% curve; bounds lines ignored. Paused while the tab is hidden. Mate/stalemate positions are reported without searching. | KB 09 "Engine". |
+| D-66 | Not done (yet) | Lichess cloud-eval shortcut; CSP (`worker-src 'self'`, `'wasm-unsafe-eval'`) — added with the CSP work in Phase 3. | Keep the chunk small. |
+
 ## 2026-11-27 — Phase 1 part 5 (keyboard, deep links, sounds)
 
 | # | Topic | Decision | Why |

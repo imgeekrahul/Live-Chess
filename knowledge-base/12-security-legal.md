@@ -44,6 +44,6 @@
 | **Chess.com** | Use only their Published-Data API as documented; no scraping; don't use their name/logo in a way that implies affiliation. |
 | **Branding** | Use our own name, logo and design. Don't copy chess.com's look, assets or name. |
 | **Piece sets & boards** | Use openly licensed piece SVGs (e.g. the "cburnett" set is CC BY-SA — requires attribution and share-alike for the images) or commission/draw our own. Track the licence of each asset in `ASSETS.md`. |
-| **Libraries** | chess.js (BSD-2), react-chessboard (MIT) are permissive. **chessground and Stockfish are GPL-3.0** — understand obligations before shipping them. |
+| **Libraries** | chess.js (BSD-2), react-chessboard (MIT) are permissive. **chessground and Stockfish are GPL-3.0** — understand obligations before shipping them. Decision: chessground not used (D-14); Stockfish shipped as a separate unmodified file with its licence + source links (D-61). |
 | **Player photos / flags** | Flags are fine (open icon sets); player photos need a licence (Wikimedia Commons with attribution, or organizer permission). |
 | **Terms & Privacy pages** | Publish both, plus an About page listing data sources. |

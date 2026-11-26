@@ -1,8 +1,10 @@
 import type { GameSource } from '@chess/shared';
 import { ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Board } from '../features/board/Board.tsx';
+import { EnginePanel } from '../features/engine/EnginePanel.tsx';
+import { EvalBar } from '../features/engine/EvalBar.tsx';
 import { GameControls, LivePill } from '../features/game/GameControls.tsx';
 import { useGameStore } from '../features/game/gameStore.ts';
 import { clocksAt, describeResult, fenAt } from '../features/game/liveGame.ts';
@@ -16,7 +18,11 @@ import { usePlyParam } from '../features/game/usePlyParam.ts';
 import { ApiRequestError } from '../lib/api.ts';
 import { turnFromFen } from '../lib/chess.ts';
 import { APP_NAME } from '../lib/config.ts';
+import { useSettings } from '../lib/settings.ts';
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion.ts';
+
+// Engine client + chess.js load only when the eval is switched on (KB 09).
+const EngineRunner = lazy(() => import('../features/engine/EngineRunner.tsx'));
 
 const SOURCE_LABEL: Record<GameSource, string> = {
   'lichess-tv': 'Lichess TV',
@@ -39,6 +45,7 @@ export function GamePage() {
   const viewPly = useGameStore((s) => s.viewPly);
   const orientation = useGameStore((s) => s.orientation);
   const reducedMotion = usePrefersReducedMotion();
+  const engineOn = useSettings((s) => s.engine);
   useGameKeyboard();
   usePlyParam(gameId);
   useMoveSound();
@@ -71,15 +78,18 @@ export function GamePage() {
 
       <section className={BOARD_COLUMN} aria-label="Board">
         <PlayerBar game={game} side={top} clocks={clocks} frozen={frozen} turn={turn} />
-        <div className="relative">
-          <Board
-            fen={fen}
-            lastMove={move?.uci}
-            check={/[+#]$/.test(move?.san ?? '')}
-            orientation={orientation}
-            animate={animate && !reducedMotion}
-          />
-          <LivePill />
+        <div className="flex gap-1.5">
+          {engineOn && <EvalBar orientation={orientation} />}
+          <div className="relative min-w-0 flex-1">
+            <Board
+              fen={fen}
+              lastMove={move?.uci}
+              check={/[+#]$/.test(move?.san ?? '')}
+              orientation={orientation}
+              animate={animate && !reducedMotion}
+            />
+            <LivePill />
+          </div>
         </div>
         <PlayerBar game={game} side={orientation} clocks={clocks} frozen={frozen} turn={turn} />
         <GameControls />
@@ -99,6 +109,7 @@ export function GamePage() {
             {resultText}
           </p>
         )}
+        <EnginePanel fen={fen} />
         <MoveList />
         {game.source === 'lichess-tv' && (
           <a
@@ -111,6 +122,12 @@ export function GamePage() {
           </a>
         )}
       </aside>
+
+      {engineOn && (
+        <Suspense fallback={null}>
+          <EngineRunner fen={fen} />
+        </Suspense>
+      )}
 
       {/* Screen readers hear each new move (KB 09 accessibility). */}
       <p className="sr-only" aria-live="polite">

@@ -16,6 +16,28 @@ export function AboutPage() {
         </a>
         . Lichess is a free, open-source, non-profit chess server.
       </p>
+      <h2 className="font-semibold">Engine</h2>
+      <p>
+        The optional evaluation bar runs{' '}
+        <a className="underline" href="https://stockfishchess.org" target="_blank" rel="noreferrer">
+          Stockfish
+        </a>{' '}
+        in your browser, using the{' '}
+        <a
+          className="underline"
+          href="https://github.com/nmrugg/stockfish.js"
+          target="_blank"
+          rel="noreferrer"
+        >
+          stockfish.js
+        </a>{' '}
+        WebAssembly build (version 19, lite). Stockfish is free software under the{' '}
+        <a className="underline" href="/engine/COPYING.txt">
+          GNU General Public License v3
+        </a>
+        ; it is served unmodified as a separate file, and its source code is available from the
+        links above.
+      </p>
     </article>
   );
 }

@@ -41,7 +41,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Phase 1 part 3 done** (2026-11-27): frontend home grid of live mini boards (TanStack Query + socket `home:update`), reconnecting banner, skeletons; Lichess promotion fix. 112 tests passing.
 - **Phase 1 part 4 done** (2026-11-27): game page — board, player bars, clocks (frozen in history), move list, navigation, follow-live, flip, gap recovery. 126 tests passing.
 - **Phase 1 part 5 done** (2026-11-27): keyboard shortcuts, `?ply=` deep links, synthesized move sounds (off by default). 132 tests passing.
-- Next: Phase 1 part 6 — Stockfish eval bar (WASM in a Web Worker, lazy-loaded); then the Redis store.
+- **Phase 1 part 6 done** (2026-11-27): Stockfish 19 lite eval bar + best line (off by default, lazy-loaded, GPL file served separately). 140 tests passing.
+- Next: Phase 1 part 7 — Redis `Store`/`PubSub` implementation (last Phase 1 item).
 
 ## Design principles
 

@@ -23,7 +23,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] React home page: featured games grid of live mini boards (live via `home:update`, skeletons, empty/error states).
 - [x] React game page: board, player bars, clocks, move list, navigation, follow-live ("jump to latest" pill), flip, result line, 404 state.
 - [x] Keyboard shortcuts + `?ply=` deep links; move sounds (off by default); reconnecting banner + skeletons.
-- [ ] Engine eval bar (Stockfish WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
+- [x] Engine eval bar (Stockfish 19 lite WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
 - [~] Vitest unit tests: PGN parsing, diffing, clock math (shared), ingestor, replay, routes, socket — done; frontend game store pending.
 - **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.
 

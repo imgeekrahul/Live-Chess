@@ -4,14 +4,14 @@ import { unlockAudio } from '../lib/sound.ts';
 
 export function SoundToggle() {
   const sound = useSettings((s) => s.sound);
-  const toggle = useSettings((s) => s.toggleSound);
+  const toggle = useSettings((s) => s.toggle);
   const label = sound ? 'Move sounds on' : 'Move sounds off';
   return (
     <button
       type="button"
       onClick={() => {
         if (!sound) unlockAudio();
-        toggle();
+        toggle('sound');
       }}
       aria-pressed={sound}
       aria-label={`${label} (click to change)`}

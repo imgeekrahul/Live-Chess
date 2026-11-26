@@ -14,9 +14,10 @@ describe('soundForSan', () => {
 
 describe('parseSettings', () => {
   it('defaults to sound off and tolerates junk', () => {
-    expect(parseSettings(null)).toEqual({ sound: false });
-    expect(parseSettings('{"sound":true}')).toEqual({ sound: true });
-    expect(parseSettings('not json')).toEqual({ sound: false });
-    expect(parseSettings('null')).toEqual({ sound: false });
+    expect(parseSettings(null)).toEqual({ sound: false, engine: false });
+    expect(parseSettings('{"sound":true}')).toEqual({ sound: true, engine: false });
+    expect(parseSettings('{"engine":true}')).toEqual({ sound: false, engine: true });
+    expect(parseSettings('not json')).toEqual({ sound: false, engine: false });
+    expect(parseSettings('null')).toEqual({ sound: false, engine: false });
   });
 });
