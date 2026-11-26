@@ -2,6 +2,20 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-26 — Phase 1 part 2 (Lichess TV source)
+
+Verified against the live Lichess API before implementing; samples saved in `backend/fixtures/lichess/`.
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-37 | TV design (**changes D-11's mechanism, not its scope**) | **Poll `GET /api/tv/channels` every 15 s** to learn each channel's game, and follow each featured game with **`GET /api/stream/game/{id}`** (one stream per distinct game, ≤ 8 kept open). TV `feed` endpoints are **not** used. | The TV feeds carry only FEN + last move, no move history; the game export lags live play by a few plies (anti-cheat). The game stream replays every position from move 1 with `lm` + clocks, then sends a final line with `status`/`winner` and closes. |
+| D-38 | Move reconstruction | Replay each `lm` (UCI) with chess.js to get SAN, and **verify our board equals Lichess's FEN** after every move; on mismatch/illegal move, drop the connection and reconnect (stream replays from the start). | Guarantees the move list is consistent; recovers automatically. |
+| D-39 | Reconnects & limits | Supervisor with **exponential backoff + jitter (1 s → 60 s)**, reset after a 30 s healthy run; **watchdog 3 min** on game streams; **after any 429 the client pauses all Lichess requests for 60 s**. | KB 03/06 rules. Watchdog is long because classical games can go minutes without a move. |
+| D-40 | Ids & variants | Our game id `lichess-<lichessId>`, player id `lichess-<userId>`; **only standard chess** (other variants skipped). | chess.js has no Chess960/variant support. |
+| D-41 | Home dedupe | If two slots feature the same game (e.g. Top rated = Blitz), the home list shows it **once** (first slot wins). | Avoid duplicate cards. |
+| D-42 | Config | `LICHESS_TV_ENABLED` (default on, off in tests), `LICHESS_TV_CHANNELS` (default `best,blitz,rapid,classical`), `LICHESS_BASE_URL`, `LICHESS_CONTACT` (appended to the User-Agent `LiveBoard/0.1 (+contact)`). | — |
+| D-43 | Clock precision | Lichess game streams report clocks in **whole seconds**; we store ms but they tick in 1 s steps until the next move. | Source limitation; acceptable. |
+
 ## 2026-11-26 — Phase 1 part 1 (backend live pipeline)
 
 | # | Topic | Decision | Why |

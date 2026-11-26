@@ -46,7 +46,9 @@ Implementation notes:
 | Stream the main featured game | `GET /api/tv/feed` (NDJSON) |
 | Stream a specific channel | `GET /api/tv/{channel}/feed` |
 
-**Phase 1 decision (D-11):** subscribe to the **main feed** plus the **Blitz, Rapid and Classical** channel feeds (~4 streams). The channel list lives in backend config.
+**Phase 1 decision (D-11, mechanism revised by D-37):** show the **Top rated** (`best`), **Blitz, Rapid and Classical** channel games. Implementation polls `/api/tv/channels` and follows each game via `/api/stream/game/{id}` — see below.
+
+> **Verified 2026-11-26:** the TV `feed` endpoints only carry FEN + last move (no history), so they are **not** used. `/api/tv/channels` returns `{ [channel]: { user, rating, gameId, color } }` for channels: best, bullet, blitz, rapid, classical, ultraBullet, chess960, crazyhouse, antichess, atomic, horde, kingOfTheHill, racingKings, threeCheck, bot, computer.
 
 The TV feed emits two message types:
 - `{"t":"featured","d":{ id, orientation, players:[...], fen }}` — a new game became featured.
@@ -56,9 +58,9 @@ The TV feed emits two message types:
 
 | Purpose | Endpoint |
 |---------|----------|
-| Stream moves of any ongoing game | `GET /api/stream/game/{id}` |
+| Stream moves of any ongoing game | `GET /api/stream/game/{id}` — **used for TV (D-37)**. Line 1: game info (`id`, `variant`, `speed`, `players.{white,black}.{user{id,name,title},rating}`). Then **every position from the start**: `{fen, lm?, wc, bc}` (clocks in seconds; first line has no `lm`). When the game ends: a final info line with `status.name` (`mate`, `resign`, `draw`, `stalemate`, `outoftime`, `timeout`, `aborted`, …) and `winner`, then the stream closes. |
 | Stream games started/finished by up to N users | `POST /api/stream/games-by-users` (body: comma-separated usernames) |
-| Export a finished game | `GET /game/export/{gameId}` |
+| Export a finished game | `GET /game/export/{gameId}` — for **ongoing** games the export **lags a few plies** behind live play (anti-cheat), so don't use it for live state. |
 | Cloud engine eval for a position | `GET /api/cloud-eval?fen=...` (cached evals; may 404 for rare positions) |
 
 ## Lichess usage rules (summary — read the real docs)

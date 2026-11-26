@@ -29,6 +29,21 @@ const EnvSchema = z
     REPLAY_ENABLED: optional(
       z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1'),
     ),
+    LICHESS_TV_ENABLED: optional(
+      z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1'),
+    ),
+    LICHESS_TV_CHANNELS: z
+      .string()
+      .default('best,blitz,rapid,classical')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean),
+      ),
+    LICHESS_BASE_URL: z.url().default('https://lichess.org'),
+    /** Contact URL or address included in the User-Agent Lichess sees (recommended by Lichess). */
+    LICHESS_CONTACT: optional(z.string().max(200)),
     REPLAY_INTERVAL_MS: z.coerce.number().int().min(100).max(600_000).default(3000),
   })
   .superRefine((env, ctx) => {
@@ -43,6 +58,7 @@ const EnvSchema = z
   .transform((env) => ({
     ...env,
     REPLAY_ENABLED: env.REPLAY_ENABLED ?? env.NODE_ENV !== 'production',
+    LICHESS_TV_ENABLED: env.LICHESS_TV_ENABLED ?? env.NODE_ENV !== 'test',
   }));
 
 export type Env = z.infer<typeof EnvSchema>;

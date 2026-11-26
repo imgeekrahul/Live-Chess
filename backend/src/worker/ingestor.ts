@@ -124,7 +124,10 @@ export class Ingestor implements SourceSink {
     const { store, pubsub, logger } = this.#o;
     try {
       const featured = [];
+      const seen = new Set<string>();
       for (const { gameId, label } of this.#featured.values()) {
+        if (seen.has(gameId)) continue; // same game in two slots: keep the first
+        seen.add(gameId);
         const state = await store.getGame(gameId);
         if (state) featured.push(toSummary(state, label));
       }

@@ -27,7 +27,11 @@ PORT=4000
 DATABASE_URL=                    # Phase 2+  e.g. postgresql://chess:chess@localhost:5432/chess
 REDIS_URL=                       # empty → in-memory store (single process, ROLE=all)
 LICHESS_TOKEN=                   # personal API token (no scopes needed for public data)
-USER_AGENT=ChessLiveViewer/0.1 (+https://your-domain.example)
+LICHESS_CONTACT=                 # appended to User-Agent: LiveBoard/0.1 (+contact)
+LICHESS_TV_ENABLED=              # default on (off in tests)
+LICHESS_TV_CHANNELS=best,blitz,rapid,classical
+REPLAY_ENABLED=                  # default on except production
+REPLAY_INTERVAL_MS=3000
 WEB_ORIGIN=http://localhost:5173
 SENTRY_DSN=
 

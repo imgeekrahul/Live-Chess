@@ -13,7 +13,10 @@ backend/src/
 │   └── diff.ts        compare old vs new move lists → 'append' | 'reset' | 'none'
 ├── sources/           one adapter per provider
 │   ├── lichessBroadcast.ts
-│   ├── lichessTv.ts
+│   ├── lichessTv.ts   polls /api/tv/channels, one game stream per featured game (D-37)
+│   ├── lichessGame.ts parser: game-stream lines → GameSnapshot (UCI→SAN, board check)
+│   ├── lichessClient.ts the only lichess.org caller; UA, token, 429 cooldown
+│   ├── supervisor.ts  reconnect loop with backoff + jitter
 │   ├── replay.ts      fake-live game from a PGN fixture (Phase 1, dev/demo/tests)
 │   ├── pgnPoller.ts
 │   ├── ndjson.ts      shared NDJSON stream reader with reconnect/backoff
@@ -145,7 +148,7 @@ If the lock is lost, stop adapters. Prevents duplicate streams during deploys.
 | Job | Frequency | Action |
 |-----|-----------|--------|
 | `refresh-broadcasts` | every 2 min | Fetch list of official broadcasts; start/stop round streams for rounds that are live |
-| `refresh-tv-channels` | every 1 min | Update featured games |
+| `refresh-tv-channels` | every 15 s (in-process loop in `lichessTv.ts`, Phase 1) | Update featured games |
 | `archive-finished` | every 5 min | Move finished games' final PGN to Postgres, expire Redis state after 24 h |
 | `poll-pgn-urls` | every 5–10 s per round | For organizer PGN sources |
 

@@ -37,7 +37,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - Knowledge base complete; decisions recorded in [15](15-decisions.md).
 - **Phase 0 scaffolding done** (2026-11-26): `shared/`, `backend/`, `frontend/` workspaces, CI, 25 unit tests passing. See the root `README.md` for how to run.
 - **Phase 1 part 1 done** (2026-11-26): backend live pipeline — PGN parsing, diff/reducer, replay source, ingestor, `/api/live`, `/api/games/:id`, Socket.IO `/live`. 86 tests passing.
-- Next: Phase 1 part 2 — Lichess TV adapter; then the frontend home grid and game page.
+- **Phase 1 part 2 done** (2026-11-26): Lichess TV source (verified live). 104 tests passing.
+- Next: Phase 1 part 3 — frontend home grid of live mini boards; then the game page.
 
 ## Design principles
 

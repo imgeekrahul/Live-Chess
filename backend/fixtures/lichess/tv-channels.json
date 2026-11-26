@@ -1,0 +1,98 @@
+{
+  "chess960": {
+    "user": { "name": "Guary1", "title": "FM", "flair": "people.ninja", "id": "guary1" },
+    "rating": 2646,
+    "gameId": "oBwcsfoP",
+    "color": "black"
+  },
+  "best": {
+    "user": { "name": "cutemouse83", "title": "GM", "id": "cutemouse83" },
+    "rating": 2890,
+    "gameId": "A9xtGFCD",
+    "color": "black"
+  },
+  "antichess": {
+    "user": { "name": "Chijss", "patron": true, "patronColor": 10, "id": "chijss" },
+    "rating": 2193,
+    "gameId": "SHE1vzue",
+    "color": "white"
+  },
+  "computer": {
+    "user": { "name": "TheCaroTheorist", "title": "BOT", "id": "thecarotheorist" },
+    "rating": 2233,
+    "gameId": "yvqaVtPG",
+    "color": "white"
+  },
+  "bullet": {
+    "user": { "name": "slogger", "title": "GM", "id": "slogger" },
+    "rating": 2872,
+    "gameId": "u19UiUfj",
+    "color": "white"
+  },
+  "horde": {
+    "user": { "name": "Korolev_Oleg_77", "id": "korolev_oleg_77" },
+    "rating": 2163,
+    "gameId": "8QbhX5Xy",
+    "color": "white"
+  },
+  "atomic": {
+    "user": { "name": "LeroyUP", "flair": "symbols.light-blue-heart", "id": "leroyup" },
+    "rating": 2061,
+    "gameId": "og4iI2OP",
+    "color": "white"
+  },
+  "bot": {
+    "user": { "name": "RaspFish", "title": "BOT", "id": "raspfish" },
+    "rating": 2954,
+    "gameId": "sUgArI6p",
+    "color": "white"
+  },
+  "racingKings": {
+    "user": { "name": "Gojoka", "flair": "activity.lichess-variant-racing-kings", "id": "gojoka" },
+    "rating": 2046,
+    "gameId": "89dPgAHt",
+    "color": "white"
+  },
+  "ultraBullet": {
+    "user": { "name": "handyacc", "flair": "smileys.alien", "id": "handyacc" },
+    "rating": 2321,
+    "gameId": "UwIl4NO0",
+    "color": "white"
+  },
+  "blitz": {
+    "user": { "name": "cutemouse83", "title": "GM", "id": "cutemouse83" },
+    "rating": 2890,
+    "gameId": "A9xtGFCD",
+    "color": "black"
+  },
+  "kingOfTheHill": {
+    "user": { "name": "poesiamore", "id": "poesiamore" },
+    "rating": 1851,
+    "gameId": "FExiX5aJ",
+    "color": "black"
+  },
+  "crazyhouse": {
+    "user": { "name": "CrazyHome", "flair": "nature.service-dog", "id": "crazyhome" },
+    "rating": 2231,
+    "gameId": "skNK0ReB",
+    "color": "white"
+  },
+  "threeCheck": {
+    "user": { "name": "Leart", "id": "leart" },
+    "rating": 2247,
+    "gameId": "t1GdYZND",
+    "color": "black"
+  },
+  "classical": {
+    "user": { "name": "Pervovsky1", "id": "pervovsky1" },
+    "rating": 2124,
+    "gameId": "v6l2adXb",
+    "color": "white"
+  },
+  "rapid": {
+    "user": { "name": "PircMaster2011", "id": "pircmaster2011" },
+    "rating": 2429,
+    "gameId": "q0WvI2dT",
+    "color": "black"
+  }
+}
