@@ -21,7 +21,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] Store state + pub/sub (in-memory); Ingestor (ordered per game, throttled home updates); Socket.IO `/live` with `game:subscribe`, `home:subscribe`, 20-subscription cap.
 - [x] `GET /api/games/:id`, `GET /api/live` (featured list).
 - [x] React home page: featured games grid of live mini boards (live via `home:update`, skeletons, empty/error states).
-- [ ] React game page: board, player bars, clocks, move list, navigation, follow-live, flip.
+- [x] React game page: board, player bars, clocks, move list, navigation, follow-live ("jump to latest" pill), flip, result line, 404 state.
 - [ ] Keyboard shortcuts + `?ply=` deep links; move sounds (off by default). (Reconnecting banner + home skeletons done.)
 - [ ] Engine eval bar (Stockfish WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
 - [~] Vitest unit tests: PGN parsing, diffing, clock math (shared), ingestor, replay, routes, socket — done; frontend game store pending.

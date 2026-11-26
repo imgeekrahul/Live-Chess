@@ -39,7 +39,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Phase 1 part 1 done** (2026-11-26): backend live pipeline — PGN parsing, diff/reducer, replay source, ingestor, `/api/live`, `/api/games/:id`, Socket.IO `/live`. 86 tests passing.
 - **Phase 1 part 2 done** (2026-11-26): Lichess TV source (verified live). 104 tests passing.
 - **Phase 1 part 3 done** (2026-11-27): frontend home grid of live mini boards (TanStack Query + socket `home:update`), reconnecting banner, skeletons; Lichess promotion fix. 112 tests passing.
-- Next: Phase 1 part 4 — game page (board, player bars, clocks, move list, navigation, follow-live, flip).
+- **Phase 1 part 4 done** (2026-11-27): game page — board, player bars, clocks (frozen in history), move list, navigation, follow-live, flip, gap recovery. 126 tests passing.
+- Next: Phase 1 part 5 — keyboard shortcuts + `?ply=` deep links, move sounds (off by default); then the Stockfish eval bar; then Redis.
 
 ## Design principles
 

@@ -1,6 +1,6 @@
 import { START_FEN } from '@chess/shared';
 import { describe, expect, it } from 'vitest';
-import { turnFromFen, uciSquares } from './chess.ts';
+import { kingSquare, turnFromFen, uciSquares } from './chess.ts';
 
 describe('turnFromFen', () => {
   it('reads the side to move', () => {
@@ -18,5 +18,13 @@ describe('uciSquares', () => {
     expect(uciSquares(undefined)).toBeUndefined();
     expect(uciSquares('')).toBeUndefined();
     expect(uciSquares('z9e4')).toBeUndefined();
+  });
+});
+
+describe('kingSquare', () => {
+  it('finds each king', () => {
+    expect(kingSquare(START_FEN, 'white')).toBe('e1');
+    expect(kingSquare(START_FEN, 'black')).toBe('e8');
+    expect(kingSquare('8/8/8/8/8/8/8/6Kk w - - 0 1', 'black')).toBe('h1');
   });
 });

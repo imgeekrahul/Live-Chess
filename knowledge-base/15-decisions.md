@@ -2,6 +2,17 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 1 part 4 (game page)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-51 | Game state on the client | **Zustand store** (`gameStore.ts`, one game at a time) wrapping **pure functions** in `liveGame.ts` (`applyMove`, `applyEnd`, `nextViewPly`, `clocksAt`, `moveRows`, …). TanStack Query only fetches the REST snapshot. | Pure logic is unit-tested without React; components subscribe to slices, so a move re-renders only board, clocks and move list. |
+| D-52 | Missed moves | Refetch the snapshot (`cache: 'no-cache'`) when the subscribe **ack ply ≠ our ply**, or a move arrives **out of sequence** (gap). Duplicates are ignored. A snapshot **older than what we hold** (`updatedAt`) is not loaded. | Self-healing without sequence buffers; never rolls back live moves. |
+| D-53 | Clocks when browsing history | At the live ply: live clocks (side to move counts down). At an earlier ply: each side's time after its last move up to that ply, **frozen**. | Matches what players had on the board at that moment. |
+| D-54 | Animation | 200 ms piece animation for **single steps only**; jumps and `prefers-reduced-motion` redraw without animation. Check = red glow on the king (from SAN `+`/`#`). | KB 09 board rules. |
+| D-55 | Layout | Desktop: board column (width = viewport height − header/bars, 20–44 rem) + side panel (source, status, players, result, move list, Lichess link). Mobile: board full-width, controls, then a scrollable move list (vertical, max 15 rem) — not a horizontal strip. | Simpler; revisit in the Phase 3 mobile pass. |
+| D-56 | Page title | React 19 `<title>` in the page component (`White vs Black · LiveBoard`). | No helmet library needed. |
+
 ## 2026-11-27 — Phase 1 part 3 (frontend home grid)
 
 | # | Topic | Decision | Why |

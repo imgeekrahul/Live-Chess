@@ -27,10 +27,12 @@ export async function getJson<T>(
   path: string,
   signal?: AbortSignal,
   fetchImpl: typeof fetch = fetch,
+  cache?: RequestCache,
 ): Promise<T> {
   const res = await fetchImpl(`${API_URL}${path}`, {
     headers: { accept: 'application/json' },
     signal,
+    ...(cache && { cache }),
   });
   if (!res.ok) {
     const body: unknown = await res.json().catch(() => null);
@@ -43,6 +45,7 @@ export async function getJson<T>(
 
 export const api = {
   getLive: (signal?: AbortSignal) => getJson<LiveResponse>('/api/live', signal),
+  // `no-cache`: a game is refetched to fill a gap in live moves, so a cached copy is useless.
   getGame: (gameId: string, signal?: AbortSignal) =>
-    getJson<GameState>(`/api/games/${encodeURIComponent(gameId)}`, signal),
+    getJson<GameState>(`/api/games/${encodeURIComponent(gameId)}`, signal, fetch, 'no-cache'),
 };
