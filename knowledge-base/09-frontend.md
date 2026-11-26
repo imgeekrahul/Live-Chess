@@ -24,6 +24,9 @@ frontend/src/
 - **App name** is a placeholder in one constant `APP_NAME` (D-16).
 - Phase 1 also ships: keyboard shortcuts + `?ply=`, reconnecting banner + skeletons, move sounds (off by default), engine eval bar (D-19).
 
+### Built so far (2026-11-27)
+`lib/api.ts` (typed fetch + `ApiRequestError`), `lib/socket.ts` (singleton), `lib/ticker.ts` (shared clock tick), `lib/useConnectionStatus.ts`, `lib/chess.ts`; `features/board/MiniBoard.tsx` + `boardTheme.ts`; `features/game/Clock`, `PlayerName`, `StatusBadge`; `features/live/GameCard`, `useLiveFeatured`; `components/ConnectionBanner`. react-chessboard v5 uses a single `options` prop (D-45).
+
 ## Page layouts
 
 ### Home (`/`)

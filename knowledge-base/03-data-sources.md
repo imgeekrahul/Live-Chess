@@ -58,7 +58,7 @@ The TV feed emits two message types:
 
 | Purpose | Endpoint |
 |---------|----------|
-| Stream moves of any ongoing game | `GET /api/stream/game/{id}` — **used for TV (D-37)**. Line 1: game info (`id`, `variant`, `speed`, `players.{white,black}.{user{id,name,title},rating}`). Then **every position from the start**: `{fen, lm?, wc, bc}` (clocks in seconds; first line has no `lm`). When the game ends: a final info line with `status.name` (`mate`, `resign`, `draw`, `stalemate`, `outoftime`, `timeout`, `aborted`, …) and `winner`, then the stream closes. |
+| Stream moves of any ongoing game | `GET /api/stream/game/{id}` — **used for TV (D-37)**. Line 1: game info (`id`, `variant`, `speed`, `players.{white,black}.{user{id,name,title},rating}`). Then **every position from the start**: `{fen, lm?, wc, bc}` (clocks in seconds; first line has no `lm`; **`lm` has no promotion letter** — `a7a8`, read the piece from `fen`, D-49). When the game ends: a final info line with `status.name` (`mate`, `resign`, `draw`, `stalemate`, `outoftime`, `timeout`, `aborted`, …) and `winner`, then the stream closes. |
 | Stream games started/finished by up to N users | `POST /api/stream/games-by-users` (body: comma-separated usernames) |
 | Export a finished game | `GET /game/export/{gameId}` — for **ongoing** games the export **lags a few plies** behind live play (anti-cheat), so don't use it for live state. |
 | Cloud engine eval for a position | `GET /api/cloud-eval?fen=...` (cached evals; may 404 for rare positions) |

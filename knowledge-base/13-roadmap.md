@@ -10,7 +10,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] Frontend skeleton: Vite + React + Tailwind v4 + React Router, theme (system + toggle), layout/header/footer, placeholder Home/Game/About/404 pages.
 - [x] Shared types: `GameState`, `MoveRecord`, `GameSummary`, `LiveResponse`, socket event payloads + typed event maps (Zod).
 - [x] CI pipeline (GitHub Actions): lint, format check, typecheck, test, build. (Not yet run on GitHub — no remote.)
-- [ ] Collect real fixtures: a Lichess TV feed NDJSON sample (+ a broadcast round PGN for Phase 2).
+- [ ] Collect real fixtures: ~~Lichess TV NDJSON sample~~ (done, `backend/fixtures/lichess/`) + a broadcast round PGN for Phase 2.
 - ~~docker-compose + Prisma~~ → moved to Phase 2 (D-8, D-9).
 
 ## Phase 1 — One live game end-to-end (weeks 2–3)
@@ -20,9 +20,9 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [ ] **Redis implementation** of `Store`/`PubSub` (ioredis) behind the existing interface.
 - [x] Store state + pub/sub (in-memory); Ingestor (ordered per game, throttled home updates); Socket.IO `/live` with `game:subscribe`, `home:subscribe`, 20-subscription cap.
 - [x] `GET /api/games/:id`, `GET /api/live` (featured list).
-- [ ] React home page: featured games grid of live mini boards.
+- [x] React home page: featured games grid of live mini boards (live via `home:update`, skeletons, empty/error states).
 - [ ] React game page: board, player bars, clocks, move list, navigation, follow-live, flip.
-- [ ] Keyboard shortcuts + `?ply=` deep links; reconnecting banner + skeletons; move sounds (off by default).
+- [ ] Keyboard shortcuts + `?ply=` deep links; move sounds (off by default). (Reconnecting banner + home skeletons done.)
 - [ ] Engine eval bar (Stockfish WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
 - [~] Vitest unit tests: PGN parsing, diffing, clock math (shared), ingestor, replay, routes, socket — done; frontend game store pending.
 - **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.

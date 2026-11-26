@@ -11,6 +11,10 @@
   --muted: #66665f;
   --accent: #2f6f4f;
   --live: #d4372c;
+  --board-light: #ebe7da;
+  --board-dark: #8ea58c;
+  --board-last-move: rgb(222 214 98 / 0.55);
+  --board-last-move-ring: rgb(160 150 40 / 0.6);
   color-scheme: light;
 }
 
@@ -22,6 +26,10 @@
   --muted: #9c9c94;
   --accent: #74c294;
   --live: #ff5d50;
+  --board-light: #d6d3c6;
+  --board-dark: #6f8a6d;
+  --board-last-move: rgb(214 204 80 / 0.5);
+  --board-last-move-ring: rgb(230 220 110 / 0.55);
   color-scheme: dark;
 }
 

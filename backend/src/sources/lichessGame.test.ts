@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameStateSchema, START_FEN } from '@chess/shared';
 import { reduceGame } from '../domain/gameState.ts';
-import { LichessGameParser, LichessStreamError } from './lichessGame.ts';
+import { LichessGameParser, LichessStreamError, pieceInFen } from './lichessGame.ts';
 
 const lines = (name: string): unknown[] =>
   readFileSync(new URL(`../../fixtures/lichess/${name}.ndjson`, import.meta.url), 'utf8')
@@ -80,6 +80,25 @@ describe('LichessGameParser (edge cases)', () => {
     p.push({ fen });
     p.push({ fen: 'r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1', lm: 'e1h1' });
     expect(p.snapshot()!.moves[0]).toMatchObject({ san: 'O-O', uci: 'e1g1' });
+  });
+
+  it('reads promotions (lm has no piece letter) from the FEN, including underpromotion', () => {
+    const p = new LichessGameParser('abc');
+    p.push(info());
+    p.push({ fen: '8/P6k/8/8/8/8/p6K/8 w - - 0 1' });
+    p.push({ fen: 'Q7/7k/8/8/8/8/p6K/8 b - - 0 1', lm: 'a7a8' });
+    p.push({ fen: 'Q7/7k/8/8/8/8/7K/n7 w - - 0 2', lm: 'a2a1' });
+    expect(p.snapshot()!.moves).toMatchObject([
+      { san: 'a8=Q', uci: 'a7a8q' },
+      { san: 'a1=N', uci: 'a2a1n' },
+    ]);
+  });
+
+  it('pieceInFen finds pieces and empty squares', () => {
+    expect(pieceInFen(START_FEN, 'e1')).toBe('K');
+    expect(pieceInFen(START_FEN, 'd8')).toBe('q');
+    expect(pieceInFen(START_FEN, 'e4')).toBeUndefined();
+    expect(pieceInFen('Q7/8/8/8/8/8/8/7n w - - 0 1', 'h1')).toBe('n');
   });
 
   it('throws on an illegal move or a board that does not match', () => {

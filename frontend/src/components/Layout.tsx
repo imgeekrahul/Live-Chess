@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { APP_NAME } from '../lib/config.ts';
+import { ConnectionBanner } from './ConnectionBanner.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -23,6 +24,7 @@ export function Layout() {
           </div>
         </div>
       </header>
+      <ConnectionBanner />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />

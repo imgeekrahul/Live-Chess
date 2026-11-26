@@ -2,6 +2,18 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 1 part 3 (frontend home grid)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-44 | Client-side validation | REST/socket payloads are **typed, not Zod-validated**, in the browser | The backend validates everything it stores; Zod would add ~25 KB gzip to the first load (budget 200 KB; now 149 KB). |
+| D-45 | Libraries | **react-chessboard 5.12** (options-object API: `<Chessboard options={{ position, allowDragging: false, … }} />`), **TanStack Query 5**, **socket.io-client 4.8** (WebSocket transport only). Zustand deferred to the game page. | Home state is a single list that TanStack Query holds; `home:update` writes it with `setQueryData`. |
+| D-46 | Home updates on the client | `GET /api/live` for first paint, then each `home:update` **replaces** the cached list; on socket **reconnect** the list is refetched. | `home:update` always carries the full list (D-33); refetch covers updates missed while disconnected. |
+| D-47 | Clock ticking | **One shared 100 ms ticker** (`useSyncExternalStore`), subscribed only by running clocks. No client/server skew correction yet (server doesn't send its time). | One timer for many boards; skew correction comes with the game page if needed. |
+| D-48 | Reconnecting banner | Thin "Reconnecting to live updates…" bar under the header when the socket is down (pulled forward from the D-19 list); grid skeletons match the card shape. | KB 09: never silently show stale data. |
+| D-49 | Lichess promotions | The game stream's `lm` **omits the promotion piece** (`a7a8`); the parser reads the promoted piece from Lichess's FEN. | Found in live testing: promotions made the stream reconnect forever. |
+| D-50 | Board look | Muted green/cream squares from CSS tokens (`--board-light/dark`), last move = yellow tint **plus inset outline** (not colour alone). | Calm look in both themes; accessibility rule in KB 09. |
+
 ## 2026-11-26 — Phase 1 part 2 (Lichess TV source)
 
 Verified against the live Lichess API before implementing; samples saved in `backend/fixtures/lichess/`.

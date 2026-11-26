@@ -73,6 +73,21 @@ function toPlayer(p: LichessPlayer, color: 'white' | 'black', gameId: string): P
 }
 
 const board = (fen: string) => fen.split(' ')[0];
+
+/** Piece letter (`Q`, `n`, …) on `square` in a FEN, or undefined if empty. */
+export function pieceInFen(fen: string, square: string): string | undefined {
+  const rank = 8 - Number(square[1]);
+  const file = square.charCodeAt(0) - 97;
+  const row = board(fen)?.split('/')[rank];
+  if (!row) return undefined;
+  let col = 0;
+  for (const ch of row) {
+    if (/\d/.test(ch)) col += Number(ch);
+    else if (col++ === file) return ch;
+    if (col > file) return undefined;
+  }
+  return undefined;
+}
 const secondsToMs = (s: number | undefined) => (s === undefined ? undefined : Math.round(s * 1000));
 
 /**
@@ -160,12 +175,16 @@ export class LichessGameParser {
     const chess = this.#chess!;
     const from = uci.slice(0, 2);
     let to = uci.slice(2, 4);
-    const promotion = uci[4];
+    let promotion = uci[4];
     // Defensive: some Lichess APIs encode castling as king-takes-rook (e1h1).
     const piece = chess.get(from as Parameters<Chess['get']>[0]);
     const target = chess.get(to as Parameters<Chess['get']>[0]);
     if (piece?.type === 'k' && target?.type === 'r' && target.color === piece.color) {
       to = `${to[0]! > from[0]! ? 'g' : 'c'}${from[1]}`;
+    }
+    // Game-stream `lm` omits the promotion piece (`a7a8`); read it from Lichess's FEN instead.
+    if (!promotion && piece?.type === 'p' && (to[1] === '8' || to[1] === '1')) {
+      promotion = pieceInFen(fen, to)?.toLowerCase();
     }
     let san: string;
     try {
