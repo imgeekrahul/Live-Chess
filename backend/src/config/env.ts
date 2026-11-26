@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+/** Treat `FOO=` (empty string in .env) as "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    ROLE: z.enum(['all', 'api', 'worker']).default('all'),
+    HOST: z.string().min(1).default('0.0.0.0'),
+    PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    WEB_ORIGIN: z
+      .string()
+      .default('http://localhost:5173')
+      .transform((s) =>
+        s
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.url()).min(1)),
+    REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
+    LICHESS_TOKEN: optional(z.string()),
+  })
+  .superRefine((env, ctx) => {
+    if (!env.REDIS_URL && env.ROLE !== 'all') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ROLE'],
+        message: 'must be "all" when REDIS_URL is empty (the in-memory store is single-process)',
+      });
+    }
+  });
+
+export type Env = z.infer<typeof EnvSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = EnvSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid environment configuration:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}

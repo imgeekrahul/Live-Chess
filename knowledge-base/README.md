@@ -1,0 +1,47 @@
+# Live Chess Viewer — Knowledge Base
+
+A clean, focused website where people come to **watch live chess games** (top tournaments, featured games, popular players) — without the clutter of a full chess platform.
+
+**Stack:** React + Vite + Tailwind v4 (`frontend/`) · Node.js 26 + Fastify (`backend/`) · shared TS types/Zod (`shared/`) · TypeScript strict · pnpm workspaces · Socket.IO for real-time · Redis for hot state (in-memory fallback in dev) · PostgreSQL from Phase 2.
+
+> **Decisions taken on 2026-11-26 are recorded in [15-decisions](15-decisions.md). Where they conflict with older text, the decision log wins.**
+
+## How to use this knowledge base
+
+Read in order the first time. After that, each file stands alone as a reference.
+
+| # | File | What it answers |
+|---|------|-----------------|
+| 01 | [Product scope](01-product-scope.md) | What we build, what we deliberately leave out, MVP feature list, pages |
+| 02 | [Chess domain basics](02-chess-domain.md) | FEN, PGN, SAN/UCI, clocks, results — the vocabulary the code uses |
+| 03 | [Live data sources](03-data-sources.md) | Where live games actually come from (Lichess API, broadcasts, DGT boards) and legal notes |
+| 04 | [Architecture](04-architecture.md) | System diagram, data flow from source → browser, component responsibilities |
+| 05 | [Tech stack](05-tech-stack.md) | Every library we use, and why |
+| 06 | [Backend (Node.js)](06-backend.md) | Ingestion workers, game state, REST + WebSocket server |
+| 07 | [API contract](07-api-contract.md) | REST endpoints and WebSocket events, with payload shapes |
+| 08 | [Data model](08-data-model.md) | Database tables, Redis keys |
+| 09 | [Frontend (React)](09-frontend.md) | Pages, components, state, the board, UX rules |
+| 10 | [Real-time & scaling](10-realtime-scaling.md) | Fan-out to thousands of viewers, reconnects, caching |
+| 11 | [DevOps & quality](11-devops-quality.md) | Repo layout, environments, Docker, CI, testing, monitoring |
+| 12 | [Security & legal](12-security-legal.md) | Rate limits, abuse, data licensing, privacy |
+| 13 | [Roadmap](13-roadmap.md) | Phased build plan with milestones and checklists |
+| 14 | [Glossary](14-glossary.md) | Chess and technical terms |
+| 15 | [Decision log](15-decisions.md) | Dated decisions taken with the product owner (read this first when resuming work) |
+
+## One-paragraph summary
+
+A **Node.js ingestion service** subscribes to live game feeds (primarily the free Lichess API: official tournament broadcasts and Lichess TV). Every new move is normalized into a common `GameState` (FEN, last move, clocks, result), saved to **Redis** (hot state) and **PostgreSQL** (history), and published on a Redis channel. A **Socket.IO server** pushes those moves to every browser watching that game. The **React app** shows a home page of live events, an event page with all boards, and a single-game page with a large board, move list, clocks, and an optional engine evaluation bar computed in the viewer's browser with Stockfish (WASM).
+
+## Current status (2026-11-26)
+
+- Knowledge base complete; decisions recorded in [15](15-decisions.md).
+- **Phase 0 scaffolding done** (2026-11-26): `shared/`, `backend/`, `frontend/` workspaces, CI, 25 unit tests passing. See the root `README.md` for how to run.
+- Next: **Phase 1** (one live game end-to-end), in small chunks with owner review after each.
+
+## Design principles
+
+1. **Watching first.** Every screen exists to help someone find and follow a live game. Anything else is out of scope until proven useful.
+2. **Fast and calm.** First board visible in under 1.5 s; no pop-ups, no ads in the board area, no auto-playing video.
+3. **Real-time is the product.** A move should appear on viewers' screens within ~1 s of reaching our server.
+4. **Source-agnostic core.** All feeds are converted into one internal format, so adding a new source never touches the frontend.
+5. **Mobile is a first-class citizen.** Most casual viewers are on phones.

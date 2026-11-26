@@ -1,0 +1,101 @@
+# 03 — Live Data Sources
+
+**The single most important question for this product: where do live moves come from?** We are a *viewer*, not a playing platform, so we consume feeds from others.
+
+> ⚠️ API details below were accurate at time of writing. Always re-check the official docs (https://lichess.org/api) before implementing, and respect each provider's terms.
+
+## Option overview
+
+| Source | What you get | Real-time? | Cost | Recommendation |
+|--------|--------------|-----------|------|----------------|
+| **Lichess Broadcasts API** | Official OTB tournaments (elite events, national championships, opens), PGN with clocks | ✅ Streaming PGN | Free | **Primary source for tournaments** |
+| **Lichess TV API** | Top-rated live online games per category (blitz, rapid, bullet, etc.) | ✅ NDJSON stream | Free | **Primary source for "featured games"** |
+| **Lichess game/user streams** | Moves of a specific game, or games of a list of users | ✅ | Free | Follow specific online players |
+| **Chess.com Published-Data API** | Player profiles, archived games, *daily* (correspondence) games | ❌ Not live for live games | Free | Only for profiles/archives; **not** a live feed |
+| **DGT LiveChess / electronic boards** | Direct feed from boards at a venue | ✅ | Hardware + partnership | Phase 3, if partnering with organizers |
+| **Organizer PGN URLs** | Many events publish a PGN file updated every N seconds | ⚠️ Polling | Free | Fallback: poll every 5–10 s |
+| **Paid data partners** (e.g. federation/organizer deals) | Licensed elite-event data | ✅ | Paid | Only if a specific event requires it |
+
+**Do not scrape chess.com or any website** — it violates terms, is fragile, and will get IPs blocked.
+
+## 1. Lichess Broadcasts (tournaments)
+
+Lichess relays official over-the-board events. Structure: **Broadcast (tournament) → Rounds → Games (chapters)**.
+
+Key endpoints (base `https://lichess.org`):
+
+| Purpose | Endpoint |
+|---------|----------|
+| List official broadcasts (ongoing, upcoming, recent) | `GET /api/broadcast` (NDJSON) and `GET /api/broadcast/top` (JSON, paginated) |
+| Get one tournament + its rounds | `GET /api/broadcast/{broadcastTournamentId}` |
+| Get one round + its games | `GET /api/broadcast/{slug}/{slug}/{broadcastRoundId}` |
+| Export round PGN (snapshot) | `GET /api/broadcast/round/{broadcastRoundId}.pgn` |
+| **Stream round PGN live** | `GET /api/stream/broadcast/round/{broadcastRoundId}.pgn` — keeps the connection open and sends the updated PGN of a game whenever it changes |
+
+Implementation notes:
+- On worker start: fetch the snapshot PGN of each live round (full state), then open the stream for changes.
+- Each streamed chunk is a full PGN of **one game** — parse it, diff against our stored move list, and emit either `move` (appended) or `reset` (moves changed/shrank).
+- PGN includes `[%clk]` comments → clocks.
+- Game identity: use the Lichess chapter/game id included in the PGN tags (e.g. `[GameURL ...]` / `[ChapterURL ...]`) — inspect real data to confirm the tag names.
+
+## 2. Lichess TV (featured online games)
+
+| Purpose | Endpoint |
+|---------|----------|
+| Current TV game for each channel | `GET /api/tv/channels` |
+| Stream the main featured game | `GET /api/tv/feed` (NDJSON) |
+| Stream a specific channel | `GET /api/tv/{channel}/feed` |
+
+**Phase 1 decision (D-11):** subscribe to the **main feed** plus the **Blitz, Rapid and Classical** channel feeds (~4 streams). The channel list lives in backend config.
+
+The TV feed emits two message types:
+- `{"t":"featured","d":{ id, orientation, players:[...], fen }}` — a new game became featured.
+- `{"t":"fen","d":{ fen, lm, wc, bc }}` — a move: new FEN, last move in UCI, white/black clock in seconds.
+
+## 3. Lichess game & user streams
+
+| Purpose | Endpoint |
+|---------|----------|
+| Stream moves of any ongoing game | `GET /api/stream/game/{id}` |
+| Stream games started/finished by up to N users | `POST /api/stream/games-by-users` (body: comma-separated usernames) |
+| Export a finished game | `GET /game/export/{gameId}` |
+| Cloud engine eval for a position | `GET /api/cloud-eval?fen=...` (cached evals; may 404 for rare positions) |
+
+## Lichess usage rules (summary — read the real docs)
+
+- **One request/stream at a time per IP is the safe default**; if you get HTTP **429**, wait a full minute before retrying.
+- Use a **personal API token** (`Authorization: Bearer ...`) for higher limits and identification; send a descriptive `User-Agent` naming your app and a contact URL.
+- Streams are NDJSON: read line by line; empty lines are keep-alives.
+- Lichess is non-profit and open-source; consider **attribution** ("Data from lichess.org") on every page that shows their data, and link back to the source game.
+- Because of the "few connections" rule, **only our backend talks to Lichess**. Browsers never call Lichess directly — they talk to us. This is also what lets us serve 10,000 viewers from one upstream stream.
+
+## 4. Chess.com Published-Data API
+
+Base `https://api.chess.com/pub/...` — read-only, cached (data can be minutes to hours old).
+- Useful: `player/{username}` (profile), `player/{username}/stats`, `player/{username}/games/archives`, `player/{username}/games/{YYYY}/{MM}`, titled players list.
+- `player/{username}/games` returns **current daily (correspondence) games only** — not live blitz/rapid.
+- **Conclusion:** usable for player profile enrichment and past games, **not** for live viewing.
+
+## 5. Electronic boards & organizer feeds (later)
+
+- Most OTB events use **DGT** boards; the organizer runs DGT LiveChess software which can push PGN to a URL or to Lichess Broadcast.
+- Easiest integration path for organizers: ask them to relay to **Lichess Broadcast**, then we consume it — no extra work on our side.
+- Direct integration: accept a PGN URL per round and **poll it** (5–10 s, with `If-None-Match`/`If-Modified-Since` to save bandwidth).
+
+## The source adapter contract
+
+Every source is wrapped in an adapter that outputs the same internal events (see [06-backend](06-backend.md)):
+
+```ts
+interface SourceAdapter {
+  name: 'lichess-broadcast' | 'lichess-tv' | 'pgn-poll' | ...;
+  start(): Promise<void>;
+  stop(): Promise<void>;
+  // emits:
+  on('game:upsert', (meta: GameMeta) => void);       // new game / metadata change
+  on('game:moves',  (u: MovesUpdate) => void);       // full move list for a game
+  on('game:end',    (r: GameResult) => void);
+}
+```
+
+Adding a new provider = writing one adapter. Nothing downstream changes.

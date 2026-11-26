@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+/* Dark mode is driven by html[data-theme], set from system preference or the toggle (D-15). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --border: #e2e2dc;
+  --text: #1d1d1b;
+  --muted: #66665f;
+  --accent: #2f6f4f;
+  --live: #d4372c;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #141413;
+  --surface: #1e1e1c;
+  --border: #33332f;
+  --text: #ecece8;
+  --muted: #9c9c94;
+  --accent: #74c294;
+  --live: #ff5d50;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-live: var(--live);
+}
+
+body {
+  @apply bg-bg text-text antialiased;
+}

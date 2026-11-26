@@ -1,0 +1,77 @@
+# 13 — Roadmap & Build Plan
+
+Each phase ends with something usable. Durations assume 1–2 developers.
+
+> Updated 2026-11-26 per [15-decisions](15-decisions.md). **Current target: Phase 0 + Phase 1**, built in small reviewed chunks.
+
+## Phase 0 — Foundations (week 1)
+- [x] `git init`; pnpm workspaces with `frontend/`, `backend/`, `shared/`; TypeScript strict, ESLint, Prettier; `.nvmrc` = 26.
+- [x] Backend skeleton: Fastify + `/health` + `/ready`, env validated with Zod, pino logger, `Store`/`PubSub` interface with **in-memory** implementation, graceful shutdown.
+- [x] Frontend skeleton: Vite + React + Tailwind v4 + React Router, theme (system + toggle), layout/header/footer, placeholder Home/Game/About/404 pages.
+- [x] Shared types: `GameState`, `MoveRecord`, `GameSummary`, `LiveResponse`, socket event payloads + typed event maps (Zod).
+- [x] CI pipeline (GitHub Actions): lint, format check, typecheck, test, build. (Not yet run on GitHub — no remote.)
+- [ ] Collect real fixtures: a Lichess TV feed NDJSON sample (+ a broadcast round PGN for Phase 2).
+- ~~docker-compose + Prisma~~ → moved to Phase 2 (D-8, D-9).
+
+## Phase 1 — One live game end-to-end (weeks 2–3)
+- [ ] `domain/pgn.ts` + `domain/diff.ts` with unit tests (append / reset / none, clocks).
+- [ ] **Replay adapter** (fake live game from PGN).
+- [ ] Lichess TV adapter: main feed + Blitz/Rapid/Classical channels, with reconnect, backoff, watchdog.
+- [ ] **Redis implementation** of `Store`/`PubSub` (ioredis) behind the existing interface.
+- [ ] Store state + pub/sub (in-memory; Redis when `REDIS_URL` set); Socket.IO server with `game:subscribe`, `home:subscribe`.
+- [ ] `GET /api/games/:id`, `GET /api/live` (featured list).
+- [ ] React home page: featured games grid of live mini boards.
+- [ ] React game page: board, player bars, clocks, move list, navigation, follow-live, flip.
+- [ ] Keyboard shortcuts + `?ply=` deep links; reconnecting banner + skeletons; move sounds (off by default).
+- [ ] Engine eval bar (Stockfish WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
+- [ ] Vitest unit tests: PGN parsing, diffing, clock math, game store.
+- **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.
+
+## Phase 2 — Tournaments (weeks 4–5)
+- [ ] Lichess Broadcast adapter: list broadcasts, snapshot + stream live rounds.
+- [ ] Decide Redis/Postgres hosting for dev (Homebrew vs Upstash/Neon); add Prisma schema + first migration.
+- [ ] Event/Round/Game persistence in Postgres; player normalization (FIDE id).
+- [ ] REST: `/api/live`, `/api/events`, `/api/events/:id`, `/api/rounds/:id`.
+- [ ] `round:subscribe` with batched `round:board` updates.
+- [ ] Pages: Home (live now), Events list, Event/Round with boards grid, standings.
+- [ ] Finished-game replay and PGN download.
+- **Milestone:** during a real broadcast, the site shows every board of the round live.
+
+## Phase 3 — Polish & launch (weeks 6–7)
+- [ ] Responsive/mobile pass, dark mode, skeletons, empty/error/reconnecting states.
+- [ ] Accessibility pass.
+- [ ] Integration tests + Playwright E2E.
+- [ ] Search (players, events) with pg_trgm.
+- [ ] SEO meta + OG images; About/attribution, Terms, Privacy pages.
+- [ ] Sentry, metrics, alerts, uptime checks; rate limiting; CSP.
+- [ ] Load test 10k sockets on one game.
+- [ ] Deploy: CDN for web, api ×2 + worker ×1, managed Postgres/Redis.
+- **Milestone:** public v1 launch.
+
+## Phase 4 — Growth features (after launch, driven by usage data)
+- Follow players (localStorage) + highlight on home; browser notifications.
+- Embeddable board widget (`/embed/game/:id`).
+- Multi-board view (2–4 games at once).
+- Opening names (ECO) from open dataset; cloud-eval proxy for instant evals.
+- Optional accounts to sync follows across devices.
+- Admin panel: feature/hide events, fix player names, add organizer PGN URL sources.
+- Additional sources: organizer PGN polling, direct DGT partnerships.
+- Localization (i18n) — e.g. Hindi, Spanish, Russian.
+
+## Definition of done (every feature)
+- Typed end-to-end, input validated.
+- Tests for domain logic; E2E for user-visible flows.
+- Works on a 360 px wide phone and in dark mode.
+- Handles loading, empty, error, and reconnecting states.
+- No new console errors; Lighthouse performance ≥ 90 on the page touched.
+
+## Top risks & mitigations
+
+| Risk | Mitigation |
+|------|------------|
+| Dependence on Lichess as the main source | Source-adapter abstraction; add PGN-poll adapter; build organizer relationships |
+| No live events during development | Replay adapter + fixtures |
+| Traffic spikes at big events | CDN caching of REST, Redis fan-out, load tests before major events, autoscaling |
+| Broadcast move corrections confuse viewers | `reset` event path, tested with fixtures |
+| Feature creep back into "messy" | Keep/Drop table in [01](01-product-scope.md); every new feature must help find or follow a game |
+| Licensing (GPL board/engine, piece sets, broadcast rights) | Decide early (see [12](12-security-legal.md)); track assets |
