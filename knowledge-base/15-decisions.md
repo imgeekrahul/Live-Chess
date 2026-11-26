@@ -2,6 +2,15 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 1 part 5 (keyboard, deep links, sounds)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-57 | Keyboard | `←`/`→` step, `Home`/`End` first/latest, `F` flip; ignored with Ctrl/Alt/Cmd or while typing in a field. Shown in the buttons' tooltips. | KB 09; doesn't clash with browser shortcuts. |
+| D-58 | `?ply=` links | On first load the param wins (clamped; `?ply=999` = latest). Afterwards the URL follows the board with **history replace**; **no param while following live**. | Shareable positions without polluting history. |
+| D-59 | Move sounds | **Synthesized with Web Audio** (move, capture, check, castle) — no audio files. Off by default; header toggle (speaker icon) persisted in `localStorage` key `settings`. Played on a single forward step (live move or "next"). | No asset licensing or download; browsers need a user gesture, so the toggle click unlocks audio. |
+| D-60 | Jump-to-live pill | Floats over the bottom of the board (not below the controls). | Avoids layout shift when stepping back. |
+
 ## 2026-11-27 — Phase 1 part 4 (game page)
 
 | # | Topic | Decision | Why |

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { APP_NAME } from '../lib/config.ts';
 import { ConnectionBanner } from './ConnectionBanner.tsx';
+import { SoundToggle } from './SoundToggle.tsx';
 import { ThemeToggle } from './ThemeToggle.tsx';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -19,7 +20,8 @@ export function Layout() {
               Live
             </NavLink>
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <SoundToggle />
             <ThemeToggle />
           </div>
         </div>

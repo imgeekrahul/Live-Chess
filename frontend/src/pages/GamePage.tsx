@@ -3,13 +3,16 @@ import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Board } from '../features/board/Board.tsx';
-import { GameControls } from '../features/game/GameControls.tsx';
+import { GameControls, LivePill } from '../features/game/GameControls.tsx';
 import { useGameStore } from '../features/game/gameStore.ts';
 import { clocksAt, describeResult, fenAt } from '../features/game/liveGame.ts';
 import { MoveList } from '../features/game/MoveList.tsx';
 import { PlayerBar } from '../features/game/PlayerBar.tsx';
 import { StatusBadge } from '../features/game/StatusBadge.tsx';
+import { useGameKeyboard } from '../features/game/useGameKeyboard.ts';
 import { useLiveGame } from '../features/game/useLiveGame.ts';
+import { useMoveSound } from '../features/game/useMoveSound.ts';
+import { usePlyParam } from '../features/game/usePlyParam.ts';
 import { ApiRequestError } from '../lib/api.ts';
 import { turnFromFen } from '../lib/chess.ts';
 import { APP_NAME } from '../lib/config.ts';
@@ -36,6 +39,9 @@ export function GamePage() {
   const viewPly = useGameStore((s) => s.viewPly);
   const orientation = useGameStore((s) => s.orientation);
   const reducedMotion = usePrefersReducedMotion();
+  useGameKeyboard();
+  usePlyParam(gameId);
+  useMoveSound();
 
   // Animate single steps only; a jump of several plies (or a reload) just redraws.
   const [prevViewPly, setPrevViewPly] = useState(viewPly);
@@ -65,13 +71,16 @@ export function GamePage() {
 
       <section className={BOARD_COLUMN} aria-label="Board">
         <PlayerBar game={game} side={top} clocks={clocks} frozen={frozen} turn={turn} />
-        <Board
-          fen={fen}
-          lastMove={move?.uci}
-          check={/[+#]$/.test(move?.san ?? '')}
-          orientation={orientation}
-          animate={animate && !reducedMotion}
-        />
+        <div className="relative">
+          <Board
+            fen={fen}
+            lastMove={move?.uci}
+            check={/[+#]$/.test(move?.san ?? '')}
+            orientation={orientation}
+            animate={animate && !reducedMotion}
+          />
+          <LivePill />
+        </div>
         <PlayerBar game={game} side={orientation} clocks={clocks} frozen={frozen} turn={turn} />
         <GameControls />
       </section>
