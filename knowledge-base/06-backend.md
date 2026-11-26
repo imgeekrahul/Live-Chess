@@ -16,9 +16,10 @@ backend/src/
 │   ├── lichessTv.ts
 │   ├── replay.ts      fake-live game from a PGN fixture (Phase 1, dev/demo/tests)
 │   ├── pgnPoller.ts
-│   └── ndjson.ts      shared NDJSON stream reader with reconnect/backoff
+│   ├── ndjson.ts      shared NDJSON stream reader with reconnect/backoff
+│   └── types.ts       Source / SourceSink / FeaturedEntry (sources push full GameSnapshots, D-31)
 ├── store/             types.ts (Store + PubSub interfaces), memoryStore.ts (default, no REDIS_URL), redisStore.ts; db (Prisma) repos from Phase 2
-├── worker/            index.ts – starts adapters, holds leader lock, publishes updates
+├── worker/            index.ts – starts adapters (+ leader lock in Redis mode); ingestor.ts – snapshot → reduceGame → store + publish
 ├── api/
 │   ├── http/          routes: events, rounds, games, players, search, health
 │   └── ws/            socket server, room handlers, redis subscriber bridge

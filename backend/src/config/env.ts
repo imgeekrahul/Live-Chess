@@ -25,6 +25,11 @@ const EnvSchema = z
       .pipe(z.array(z.url()).min(1)),
     REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
     LICHESS_TOKEN: optional(z.string()),
+    /** Fake-live replay of PGN fixtures. Defaults to on, except in production. */
+    REPLAY_ENABLED: optional(
+      z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1'),
+    ),
+    REPLAY_INTERVAL_MS: z.coerce.number().int().min(100).max(600_000).default(3000),
   })
   .superRefine((env, ctx) => {
     if (!env.REDIS_URL && env.ROLE !== 'all') {
@@ -34,7 +39,11 @@ const EnvSchema = z
         message: 'must be "all" when REDIS_URL is empty (the in-memory store is single-process)',
       });
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    REPLAY_ENABLED: env.REPLAY_ENABLED ?? env.NODE_ENV !== 'production',
+  }));
 
 export type Env = z.infer<typeof EnvSchema>;
 

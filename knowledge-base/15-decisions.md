@@ -2,6 +2,18 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-26 — Phase 1 part 1 (backend live pipeline)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-30 | PGN parsing | **Own movetext tokenizer** (comments, variations, NAGs, `[%clk]`) + **chess.js `move()`** to replay and validate. Returns the legal prefix + an `error` instead of throwing. | `chess.js` `getComments()` keys comments by FEN, which breaks on repeated positions; we need per-ply clocks and graceful handling of bad broadcast data. |
+| D-31 | Adapter contract | Sources push **full `GameSnapshot`s** into an `Ingestor` (`ingest`, `setFeatured(slot, entry)`), not deltas | One pure reducer (`reduceGame`) owns diffing (`none`/`append`/`reset`), clocks and event generation for every source. |
+| D-32 | Bus message format | `{ event, payload }` where `event` is the Socket.IO event name; channels `live:game:{id}`, `live:home` | The API bridge forwards to rooms without knowing each event's shape. |
+| D-33 | Home updates | `home:update` carries the **full featured list**, throttled to **≤ 1/s** (leading + trailing) | Few featured games in Phase 1; one simple message type. |
+| D-34 | Replay source | Plays `backend/fixtures/*.pgn` (Opera Game, Immortal Game) at `REPLAY_INTERVAL_MS` (default 3 s) with **simulated clocks** (10 min + 5 s), then restarts under a **new id** (`replay-<slug>-<cycle>`). On by default except in production (`REPLAY_ENABLED`). | Realistic "featured game switches" behaviour, like Lichess TV. |
+| D-35 | FEN en-passant field | We keep chess.js output: en-passant square **only when a capture is legal** | Modern convention; equality checks must compare our own generated FENs, not source FENs verbatim. |
+| D-36 | Socket test | One small **socket integration test** (real server + socket.io-client) added despite D-20 | The bus→room bridge is the riskiest Phase 1 code and cheap to test. |
+
 ## 2026-11-26 — Phase 0 implementation decisions (made while scaffolding)
 
 | # | Topic | Decision | Why |

@@ -1,21 +1,26 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
-import Fastify, { type FastifyError } from 'fastify';
+import Fastify, { type FastifyBaseLogger, type FastifyError } from 'fastify';
 import type { ApiError, HealthResponse } from '@chess/shared';
 import type { Env } from '../../config/env.ts';
 import type { Logger } from '../../config/logger.ts';
-import type { Store } from '../../store/index.ts';
+import type { PubSub, Store } from '../../store/index.ts';
+import { attachLiveSocket } from '../ws/liveSocket.ts';
+import { registerRoutes } from './routes.ts';
 
 export interface ServerDeps {
   env: Pick<Env, 'NODE_ENV' | 'WEB_ORIGIN'>;
   logger: Logger;
   store: Store;
+  /** When given, the Socket.IO `/live` namespace is attached and bridged to this bus. */
+  pubsub?: PubSub;
 }
 
 const apiError = (code: string, message: string): ApiError => ({ error: { code, message } });
 
-export async function buildServer({ env, logger, store }: ServerDeps) {
-  const app = Fastify({ loggerInstance: logger });
+export async function buildServer({ env, logger, store, pubsub }: ServerDeps) {
+  // Typed as Fastify's base logger so the app is a plain FastifyInstance for route modules.
+  const app = Fastify({ loggerInstance: logger as FastifyBaseLogger });
 
   // JSON-only API: CSP is the frontend host's job (KB 12); keep the other Helmet headers.
   await app.register(helmet, { contentSecurityPolicy: false });
@@ -47,6 +52,19 @@ export async function buildServer({ env, logger, store }: ServerDeps) {
       .status(storeOk ? 200 : 503)
       .send({ status: storeOk ? 'ready' : 'not-ready', checks: { store: storeOk } });
   });
+
+  registerRoutes(app, store);
+
+  if (pubsub) {
+    const live = await attachLiveSocket(app.server, {
+      store,
+      pubsub,
+      logger: logger.child({ mod: 'ws' }),
+      origins: env.WEB_ORIGIN,
+    });
+    // Close websockets before Fastify closes the HTTP server, or close() would wait on them.
+    app.addHook('preClose', async () => live.close());
+  }
 
   return app;
 }

@@ -19,9 +19,9 @@ logger.info({ role: env.ROLE, store: bundle.kind }, 'booting');
 let app: App | undefined;
 let worker: Worker | undefined;
 
-if (env.ROLE !== 'api') worker = await startWorker(bundle, logger);
+if (env.ROLE !== 'api') worker = await startWorker(bundle, env, logger);
 if (env.ROLE !== 'worker') {
-  app = await buildServer({ env, logger, store: bundle.store });
+  app = await buildServer({ env, logger, store: bundle.store, pubsub: bundle.pubsub });
   await app.listen({ host: env.HOST, port: env.PORT });
 }
 

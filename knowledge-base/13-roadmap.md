@@ -14,17 +14,17 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - ~~docker-compose + Prisma~~ → moved to Phase 2 (D-8, D-9).
 
 ## Phase 1 — One live game end-to-end (weeks 2–3)
-- [ ] `domain/pgn.ts` + `domain/diff.ts` with unit tests (append / reset / none, clocks).
-- [ ] **Replay adapter** (fake live game from PGN).
+- [x] `domain/pgn.ts` + `domain/diff.ts` + `domain/gameState.ts` (reducer) with unit tests (append / reset / none, clocks).
+- [x] **Replay adapter** (fake live game from PGN, simulated clocks, restarts as a new game).
 - [ ] Lichess TV adapter: main feed + Blitz/Rapid/Classical channels, with reconnect, backoff, watchdog.
 - [ ] **Redis implementation** of `Store`/`PubSub` (ioredis) behind the existing interface.
-- [ ] Store state + pub/sub (in-memory; Redis when `REDIS_URL` set); Socket.IO server with `game:subscribe`, `home:subscribe`.
-- [ ] `GET /api/games/:id`, `GET /api/live` (featured list).
+- [x] Store state + pub/sub (in-memory); Ingestor (ordered per game, throttled home updates); Socket.IO `/live` with `game:subscribe`, `home:subscribe`, 20-subscription cap.
+- [x] `GET /api/games/:id`, `GET /api/live` (featured list).
 - [ ] React home page: featured games grid of live mini boards.
 - [ ] React game page: board, player bars, clocks, move list, navigation, follow-live, flip.
 - [ ] Keyboard shortcuts + `?ply=` deep links; reconnecting banner + skeletons; move sounds (off by default).
 - [ ] Engine eval bar (Stockfish WASM in a Web Worker, lazy-loaded) — pulled forward from Phase 3.
-- [ ] Vitest unit tests: PGN parsing, diffing, clock math, game store.
+- [~] Vitest unit tests: PGN parsing, diffing, clock math (shared), ingestor, replay, routes, socket — done; frontend game store pending.
 - **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.
 
 ## Phase 2 — Tournaments (weeks 4–5)

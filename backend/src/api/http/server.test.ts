@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { pino } from 'pino';
 import { MemoryStore } from '../../store/memoryStore.ts';
+import { emptyGame } from '../../test/fixtures.ts';
 import type { Store } from '../../store/index.ts';
 import { buildServer, type App } from './server.ts';
 
@@ -49,5 +50,25 @@ describe('HTTP server', () => {
     expect(ok.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     const bad = await s.inject({ url: '/health', headers: { origin: 'https://evil.example' } });
     expect(bad.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('GET /api/games/:id returns the stored state, 404 or 400', async () => {
+    const store = new MemoryStore();
+    await store.setGame(emptyGame('g_1'));
+    const s = await make(store);
+    const ok = await s.inject('/api/games/g_1');
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toMatchObject({ id: 'g_1', ply: 0 });
+    expect(ok.headers['cache-control']).toContain('max-age=1');
+    const missing = await s.inject('/api/games/g_2');
+    expect(missing.statusCode).toBe(404);
+    expect(missing.json().error.code).toBe('GAME_NOT_FOUND');
+    expect((await s.inject('/api/games/bad%20id')).statusCode).toBe(400);
+  });
+
+  it('GET /api/live returns the featured list', async () => {
+    const store = new MemoryStore();
+    const res = await (await make(store)).inject('/api/live');
+    expect(res.json()).toEqual({ featured: [] });
   });
 });

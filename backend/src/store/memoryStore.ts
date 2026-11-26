@@ -1,4 +1,4 @@
-import type { GameState } from '@chess/shared';
+import type { GameState, GameSummary } from '@chess/shared';
 import { matchesPattern } from './pattern.ts';
 import type { MessageHandler, PubSub, Store } from './types.ts';
 
@@ -13,6 +13,7 @@ interface Entry {
  */
 export class MemoryStore implements Store {
   readonly #games = new Map<string, Entry>();
+  #featured: GameSummary[] = [];
   readonly #now: () => number;
 
   constructor(now: () => number = Date.now) {
@@ -39,12 +40,21 @@ export class MemoryStore implements Store {
     this.#games.delete(id);
   }
 
+  async getFeatured(): Promise<GameSummary[]> {
+    return structuredClone(this.#featured);
+  }
+
+  async setFeatured(list: GameSummary[]): Promise<void> {
+    this.#featured = structuredClone(list);
+  }
+
   async ping(): Promise<boolean> {
     return true;
   }
 
   async close(): Promise<void> {
     this.#games.clear();
+    this.#featured = [];
   }
 }
 
