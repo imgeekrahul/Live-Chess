@@ -23,7 +23,11 @@ const apiError = (code: string, message: string): ApiError => ({ error: { code, 
 
 export async function buildServer({ env, logger, store, pubsub }: ServerDeps) {
   // Typed as Fastify's base logger so the app is a plain FastifyInstance for route modules.
-  const app = Fastify({ loggerInstance: logger as FastifyBaseLogger });
+  const app = Fastify({
+    loggerInstance: logger as FastifyBaseLogger,
+    // Behind Vercel's proxy: req.ip must be the visitor (admin login limiter), not the proxy.
+    trustProxy: env.NODE_ENV === 'production',
+  });
 
   // JSON-only API: CSP is the frontend host's job (KB 12); keep the other Helmet headers.
   await app.register(helmet, { contentSecurityPolicy: false });

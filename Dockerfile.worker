@@ -1,0 +1,21 @@
+# Live worker (ROLE=worker) for a Vercel Daemon or any container host (D-99).
+# Build context: the repo root (needs shared/ and backend/).
+FROM node:26-slim AS build
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+RUN pnpm install --frozen-lockfile --filter @chess/backend...
+COPY shared shared
+COPY backend backend
+RUN pnpm --filter @chess/shared build && pnpm --filter @chess/backend build \
+ && pnpm --filter @chess/backend deploy --legacy --prod /out
+
+FROM node:26-slim
+WORKDIR /app
+ENV NODE_ENV=production ROLE=worker
+COPY --from=build /out .
+USER node
+CMD ["node", "dist/main.js"]

@@ -49,7 +49,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Design approved + revamp chunk 1 done** (2026-11-27): design spec in [16](16-design.md); backend API for matches, standings and the admin area (D-84..D-93). 205 tests passing.
 - **Revamp chunk 2 done** (2026-11-27): viewer frontend in the new design — matches list, match boards with round tabs, board page with player cards + standings; light/dark, phone width (D-94..D-96). 210 tests passing.
 - **Revamp chunk 3 done** (2026-11-27): admin UI — sign-in, live matches with switches/feature star, match settings with per-board visibility and featured board (D-97, D-98). Verified end to end in Chrome. 215 tests passing. **Revamp complete.**
-- Next: Vercel deployment (hosting choice still open: Pro vs Hobby + worker elsewhere; Redis provider).
+- **Deployment prep done** (2026-11-27): `vercel.json` (services + daemon), `Dockerfile.worker`, Vercel API entry; Vercel project `liveboard` created; `vercel build` passes for web + api (D-99).
+- Next: provision Redis, set env vars, first production deploy — needs owner approval.
 
 ## Design principles
 

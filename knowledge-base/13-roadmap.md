@@ -31,7 +31,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] **Chunk 1 — backend API:** match catalog + admin settings in the store, admin login (password + signed cookie), `/api/matches*`, standings proxy, worker follows the matches the admin switched on (stream + polling, D-91). Verified live.
 - [x] **Chunk 2 — viewer frontend:** new tokens/fonts, screen 1 (matches list), screen 2 (match boards + round tabs), screen 3 (board + players + standings).
 - [x] **Chunk 3 — admin UI:** `/admin` login, A1 live matches with switches/feature star, A2 match settings.
-- Deployment to Vercel resumes after the revamp (hosting choice still open).
+- [ ] **Deploy to Vercel** (D-99): config + project `liveboard` done; waiting on Redis provisioning, env vars and the first production deploy (owner approval).
 
 ## Phase 2 — Tournaments (weeks 4–5)
 - [x] Lichess Broadcast adapter: list broadcasts, stream live rounds (top board of each round featured on home; verified live, D-73..D-79).

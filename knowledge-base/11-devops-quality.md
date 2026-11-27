@@ -105,6 +105,20 @@ On main: build Docker images → deploy to staging → smoke test → manual pro
 
 ## Deployment
 
+### Vercel (D-99, 2026-11-27) — one project `liveboard`
+| Part | On Vercel | Config |
+|------|-----------|--------|
+| Web (Vite SPA) | Service `web` (static, SPA fallback) | `vercel.json` services.web, root `frontend/` |
+| API (Fastify + Socket.IO, `ROLE=api`) | Service `api` = Vercel Function exporting the Node `http.Server` (WebSockets on Fluid Compute) | entry `backend/src/vercel.ts` → `dist/vercel.js`; forces `ROLE=api` |
+| Worker (`ROLE=worker`) | **Daemon** `worker`, 1 × 1 GiB in `iad1`, production only | `Dockerfile.worker` (repo root, pnpm deploy), `vercel.json` daemons |
+| Redis | Marketplace (Redis Cloud free tier recommended) → `REDIS_URL` | required: API and worker only share Redis |
+Routing: `/api/*`, `/socket.io/*`, `/health`, `/ready` → api; everything else → web.
+Env (project): `REDIS_URL` (from the integration), `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, optional `LICHESS_TOKEN`, `LICHESS_CONTACT`, `WEB_ORIGIN` (the site URL). **Never set `ROLE` project-wide** (the daemon shares project env).
+Hobby limits: WebSockets close after 300 s (client reconnects; banner waits 3 s), daemon quota 420 GB-h + 5 CPU-h a month (~2 weeks of a 24/7 worker) — Pro removes the freeze.
+Local check: `vercel build --yes` builds web + api; the daemon image needs Docker (built remotely on deploy).
+
+### Original plan
+
 - **Web:** static build to CDN host; hashed assets cached forever, `index.html` no-cache.
 - **Server:** Docker image; run separate services `api` (≥2 replicas in prod) and `worker` (1 replica, leader lock protects against duplicates during rollout).
 - **Migrations:** run as a one-off job before new server version starts.
