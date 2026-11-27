@@ -31,6 +31,9 @@ const EnvSchema = z
       .regex(/^[A-Za-z0-9:_-]*$/)
       .default(''),
     LICHESS_TOKEN: optional(z.string()),
+    /** Admin area (D-87): one shared password; both must be set to enable it. */
+    ADMIN_PASSWORD: optional(z.string().min(12, 'use at least 12 characters')),
+    ADMIN_SESSION_SECRET: optional(z.string().min(32, 'use at least 32 random characters')),
     /** Fake-live replay of PGN fixtures. Defaults to on, except in production. */
     REPLAY_ENABLED: optional(
       z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1'),
@@ -60,6 +63,13 @@ const EnvSchema = z
     REPLAY_INTERVAL_MS: z.coerce.number().int().min(100).max(600_000).default(3000),
   })
   .superRefine((env, ctx) => {
+    if (!env.ADMIN_PASSWORD !== !env.ADMIN_SESSION_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ADMIN_SESSION_SECRET'],
+        message: 'set both ADMIN_PASSWORD and ADMIN_SESSION_SECRET, or neither (admin disabled)',
+      });
+    }
     if (!env.REDIS_URL && env.ROLE !== 'all') {
       ctx.addIssue({
         code: 'custom',

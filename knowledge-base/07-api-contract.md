@@ -4,6 +4,20 @@ Base URL: `/api`. JSON everywhere. Times are ISO-8601 UTC strings; durations in 
 
 ## REST endpoints
 
+### Revamp endpoints (D-87, 2026-11-27) — built in revamp chunk 1
+| Method | Path | Returns | Auth |
+|--------|------|---------|------|
+| GET | `/api/matches` | `{ matches: MatchSummary[] }` — matches the admin switched on, in admin order (featured first); per match: id (= event id), name, category, round, meta, top players, board counts | public |
+| GET | `/api/matches/:eventId` | `{ match, rounds: [{ id, name, status, startsAt }], currentRoundId }` | public |
+| GET | `/api/matches/:eventId/standings` | `{ players: [{ rank, name, title, rating, fideId, fed, played, score, performance }], updatedAt }` (Lichess `/broadcast/{tourId}/players`, cached 60 s) | public |
+| POST | `/api/admin/login` | `{ password }` → sets `lb_admin` session cookie | — |
+| POST | `/api/admin/logout` | clears the cookie | admin |
+| GET | `/api/admin/session` | `{ ok: true }` or 401 | admin |
+| GET | `/api/admin/matches` | every discovered match + its settings + whether it is streaming | admin |
+| PATCH | `/api/admin/matches/:eventId` | partial settings `{ visible, featured, displayName, category, order, hiddenBoards, featuredBoard }` → updated match | admin |
+
+### Original plan
+
 | Method | Path | Returns | Cache |
 |--------|------|---------|-------|
 | GET | `/api/live` | Home page payload: live events (with top boards) + featured games | 5 s |

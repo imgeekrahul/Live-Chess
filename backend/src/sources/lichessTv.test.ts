@@ -4,6 +4,7 @@ import { pino } from 'pino';
 import type { GameSnapshot } from '../domain/gameState.ts';
 import { LichessClient, type TvChannels } from './lichessClient.ts';
 import { LichessTvSource } from './lichessTv.ts';
+import { tvCatalogEntry, tvRound } from './lichessTv.ts';
 import type { SourceSink } from './types.ts';
 
 const logger = pino({ level: 'silent' });
@@ -39,6 +40,8 @@ function sink() {
   const s: SourceSink = {
     ingest: async (snap) => void snaps.push(snap),
     setFeatured: (slot, entry) => void featured.set(slot, entry),
+    getDoc: async () => null,
+    setDoc: async () => {},
     setRound: async () => {},
   };
   return { s, snaps, featured };
@@ -162,5 +165,28 @@ describe('LichessClient', () => {
     await expect(waitingOk).resolves.toMatchObject({ done: false });
     expect(client.openStreams).toBe(2);
     await s2.return(undefined);
+  });
+});
+
+describe('Lichess TV as a match', () => {
+  it('has one catalog entry and a round whose boards follow channel order', () => {
+    expect(tvCatalogEntry(['best', 'blitz'])).toMatchObject({
+      id: 'lichess-tv',
+      source: 'lichess-tv',
+      info: { format: 'Top rated · Blitz' },
+      round: { id: 'lichess-tv-now', ongoing: true },
+    });
+    const r = tvRound(
+      ['best', 'blitz', 'rapid'],
+      new Map([
+        ['rapid', 'R1'],
+        ['best', 'B1'],
+        ['blitz', 'B1'],
+      ]),
+    );
+    expect(r.boards).toEqual([
+      { board: 1, gameId: 'lichess-B1' },
+      { board: 3, gameId: 'lichess-R1' },
+    ]);
   });
 });

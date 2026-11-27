@@ -14,6 +14,7 @@ interface Entry<T> {
 export class MemoryStore implements Store {
   readonly #games = new Map<string, Entry<GameState>>();
   readonly #rounds = new Map<string, Entry<RoundInfo>>();
+  readonly #docs = new Map<string, Entry<unknown>>();
   #featured: GameSummary[] = [];
   readonly #now: () => number;
 
@@ -61,6 +62,14 @@ export class MemoryStore implements Store {
     this.#set(this.#rounds, round.id, round, options.ttlMs);
   }
 
+  async getDoc<T>(name: string): Promise<T | null> {
+    return this.#get(this.#docs, name) as T | null;
+  }
+
+  async setDoc(name: string, value: unknown, options: { ttlMs?: number } = {}): Promise<void> {
+    this.#set(this.#docs, name, value, options.ttlMs);
+  }
+
   async getFeatured(): Promise<GameSummary[]> {
     return structuredClone(this.#featured);
   }
@@ -76,6 +85,7 @@ export class MemoryStore implements Store {
   async close(): Promise<void> {
     this.#games.clear();
     this.#rounds.clear();
+    this.#docs.clear();
     this.#featured = [];
   }
 }

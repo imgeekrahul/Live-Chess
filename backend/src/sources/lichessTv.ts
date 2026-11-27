@@ -1,3 +1,4 @@
+import { DOCS, type CatalogEntry, type RoundInfo } from '@chess/shared';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Logger } from '../config/logger.ts';
 import type { LichessClient } from './lichessClient.ts';
@@ -12,6 +13,49 @@ export const TV_LABELS: Record<string, string> = {
   rapid: 'Lichess TV · Rapid',
   classical: 'Lichess TV · Classical',
 };
+
+/** Lichess TV as one "match" (KB 16): event `lichess-tv`, one round whose boards are the channels. */
+export const TV_MATCH_ID = 'lichess-tv';
+export const TV_ROUND_ID = 'lichess-tv-now';
+
+export function tvCatalogEntry(channels: string[], now = new Date()): CatalogEntry {
+  return {
+    id: TV_MATCH_ID,
+    source: 'lichess-tv',
+    name: 'Lichess TV',
+    sourceUrl: 'https://lichess.org/tv',
+    info: {
+      format: channels.map((c) => TV_LABELS[c]?.replace('Lichess TV · ', '') ?? c).join(' · '),
+    },
+    round: { id: TV_ROUND_ID, name: 'Featured games', ongoing: true },
+    updatedAt: now.toISOString(),
+  };
+}
+
+/** Channel order = board order (pure; exported for tests). */
+export function tvRound(
+  channels: string[],
+  slots: Map<string, string>,
+  now = new Date(),
+): RoundInfo {
+  const boards: RoundInfo['boards'] = [];
+  channels.forEach((c, i) => {
+    const id = slots.get(c);
+    if (id && !boards.some((b) => b.gameId === lichessGameId(id))) {
+      boards.push({ board: i + 1, gameId: lichessGameId(id) });
+    }
+  });
+  return {
+    id: TV_ROUND_ID,
+    eventId: TV_MATCH_ID,
+    eventName: 'Lichess TV',
+    name: 'Featured games',
+    status: 'live',
+    sourceUrl: 'https://lichess.org/tv',
+    boards,
+    updatedAt: now.toISOString(),
+  };
+}
 
 export interface LichessTvOptions {
   client: LichessClient;
@@ -89,6 +133,7 @@ export class LichessTvSource implements Source {
   /** One channel poll: update featured slots and start/stop game streams. */
   async pollOnce(sink: SourceSink): Promise<void> {
     const channels = await this.#o.client.getTvChannels(this.#ctrl.signal);
+    const before = [...this.#slots.values()].join();
     for (const channel of this.#o.channels) {
       const lichessId = channels[channel]?.gameId;
       if (!lichessId || this.#slots.get(channel) === lichessId) continue;
@@ -100,6 +145,13 @@ export class LichessTvSource implements Source {
       });
     }
     this.#prune();
+    await sink.setDoc(DOCS.catalog('lichess-tv'), [tvCatalogEntry(this.#o.channels)]);
+    await sink.setDoc(DOCS.event(TV_MATCH_ID), {
+      rounds: [{ id: TV_ROUND_ID, name: 'Featured games', status: 'live' }],
+    });
+    if ([...this.#slots.values()].join() !== before) {
+      await sink.setRound(tvRound(this.#o.channels, this.#slots));
+    }
   }
 
   #track(lichessId: string, sink: SourceSink): void {
@@ -146,7 +198,7 @@ export class LichessTvSource implements Source {
       clearTimeout(timer);
       timer = undefined;
       const snap = parser.snapshot();
-      if (snap) await sink.ingest(snap);
+      if (snap) await sink.ingest({ ...snap, eventId: TV_MATCH_ID, roundId: TV_ROUND_ID });
     };
     const schedule = () => {
       timer ??= setTimeout(() => void flush(), this.#o.coalesceMs);

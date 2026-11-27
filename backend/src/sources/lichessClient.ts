@@ -20,6 +20,14 @@ export const BroadcastTopSchema = z.looseObject({
         name: z.string().min(1).max(200),
         slug: z.string().max(200).optional(),
         tier: z.number().int().optional(),
+        url: z.url().optional(),
+        info: z
+          .looseObject({
+            format: z.string().max(200).optional(),
+            location: z.string().max(200).optional(),
+            tc: z.string().max(300).optional(),
+          })
+          .optional(),
       }),
       round: z.looseObject({
         id: z.string().min(1).max(32),
@@ -44,6 +52,37 @@ export const BroadcastRoundSchema = z.looseObject({
   ),
 });
 export type BroadcastRound = z.infer<typeof BroadcastRoundSchema>;
+
+/** `GET /api/broadcast/{tourId}` (verified 2026-11-27): tour info + every round. */
+export const BroadcastTourSchema = z.looseObject({
+  tour: z.looseObject({ id: z.string(), name: z.string() }),
+  rounds: z.array(
+    z.looseObject({
+      id: z.string().min(1).max(32),
+      name: z.string().min(1).max(200),
+      ongoing: z.boolean().optional(),
+      finished: z.boolean().optional(),
+      startsAt: z.number().optional(),
+    }),
+  ),
+});
+export type BroadcastTour = z.infer<typeof BroadcastTourSchema>;
+
+/** `GET /broadcast/{tourId}/players` (not under /api; verified 2026-11-27): standings. */
+export const BroadcastPlayersSchema = z.array(
+  z.looseObject({
+    name: z.string().min(1).max(200),
+    title: z.string().max(10).optional(),
+    rating: z.number().int().optional(),
+    fideId: z.number().int().optional(),
+    fed: z.string().max(8).optional(),
+    played: z.number().int().nonnegative().optional(),
+    score: z.number().optional(),
+    rank: z.number().int().positive().optional(),
+    performances: z.record(z.string(), z.number()).optional(),
+  }),
+);
+export type BroadcastPlayers = z.infer<typeof BroadcastPlayersSchema>;
 
 export interface LichessClientOptions {
   baseUrl: string;
@@ -110,6 +149,10 @@ export class LichessClient {
     return this.#openStreams;
   }
 
+  get maxStreams(): number {
+    return this.#o.maxStreams;
+  }
+
   /** Holds a stream slot for the lifetime of `gen`; waits (abortably) while all are taken. */
   async *#limited<T>(signal: AbortSignal, gen: () => AsyncGenerator<T>): AsyncGenerator<T> {
     while (this.#openStreams >= this.#o.maxStreams) {
@@ -153,11 +196,37 @@ export class LichessClient {
     return BroadcastTopSchema.parse(await res.json());
   }
 
+  async getBroadcastTour(tourId: string, signal: AbortSignal): Promise<BroadcastTour> {
+    const res = await this.#request(
+      `/api/broadcast/${encodeURIComponent(tourId)}`,
+      signal,
+      'application/json',
+    );
+    if (!res.ok) throw new HttpError(res.status);
+    return BroadcastTourSchema.parse(await res.json());
+  }
+
+  async getBroadcastPlayers(tourId: string, signal: AbortSignal): Promise<BroadcastPlayers> {
+    const path = `/broadcast/${encodeURIComponent(tourId)}/players`;
+    const res = await this.#request(path, signal, 'application/json');
+    if (!res.ok) throw new HttpError(res.status);
+    return BroadcastPlayersSchema.parse(await res.json());
+  }
+
   async getBroadcastRound(roundId: string, signal: AbortSignal): Promise<BroadcastRound> {
     const path = `/api/broadcast/-/-/${encodeURIComponent(roundId)}`;
     const res = await this.#request(path, signal, 'application/json');
     if (!res.ok) throw new HttpError(res.status);
     return BroadcastRoundSchema.parse(await res.json());
+  }
+
+  /** `GET /api/broadcast/round/{id}.pgn`: every game of a round, once (polling mode, D-91). */
+  async getBroadcastRoundPgn(roundId: string, signal: AbortSignal): Promise<string[]> {
+    const path = `/api/broadcast/round/${encodeURIComponent(roundId)}.pgn`;
+    const res = await this.#request(path, signal, 'application/x-chess-pgn');
+    if (!res.ok) throw new HttpError(res.status);
+    const splitter = new PgnGameSplitter();
+    return [...splitter.push(await res.text()), ...splitter.flush()];
   }
 
   /**

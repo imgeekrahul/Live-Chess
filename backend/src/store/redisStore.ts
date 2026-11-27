@@ -6,6 +6,7 @@ import type { MessageHandler, PubSub, Store } from './types.ts';
 export const redisKeys = (prefix = '') => ({
   game: (id: string) => `${prefix}game:${id}:state`,
   round: (id: string) => `${prefix}round:${id}`,
+  doc: (name: string) => `${prefix}doc:${name}`,
   featured: `${prefix}featured`,
   leader: `${prefix}worker:leader`,
 });
@@ -53,6 +54,18 @@ export class RedisStore implements Store {
   async setRound(round: RoundInfo, options: { ttlMs?: number } = {}): Promise<void> {
     const key = this.#keys.round(round.id);
     const json = JSON.stringify(round);
+    if (options.ttlMs !== undefined) await this.#redis.set(key, json, 'PX', options.ttlMs);
+    else await this.#redis.set(key, json);
+  }
+
+  async getDoc<T>(name: string): Promise<T | null> {
+    const raw = await this.#redis.get(this.#keys.doc(name));
+    return raw ? (JSON.parse(raw) as T) : null;
+  }
+
+  async setDoc(name: string, value: unknown, options: { ttlMs?: number } = {}): Promise<void> {
+    const key = this.#keys.doc(name);
+    const json = JSON.stringify(value);
     if (options.ttlMs !== undefined) await this.#redis.set(key, json, 'PX', options.ttlMs);
     else await this.#redis.set(key, json);
   }

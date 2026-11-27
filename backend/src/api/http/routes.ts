@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { ApiError, GameState, LiveResponse, RoundResponse } from '@chess/shared';
+import { DOCS, type MatchSettings } from '@chess/shared';
 import { toSummary } from '../../domain/gameState.ts';
+import { visibleBoards } from './matchView.ts';
 import type { FastifyInstance } from 'fastify';
 import type { Store } from '../../store/index.ts';
 
@@ -37,8 +39,11 @@ export function registerRoutes(app: FastifyInstance, store: Store): void {
     if (!round) {
       return reply.status(404).send(error('ROUND_NOT_FOUND', `Round ${id.data} does not exist`));
     }
-    const states = await store.getGames(round.boards.map((b) => b.gameId));
-    const games = round.boards.flatMap((b, i) => {
+    // Boards the admin hid (D-86) are left out.
+    const settings = await store.getDoc<Record<string, MatchSettings>>(DOCS.settings);
+    const boards = visibleBoards(round, settings?.[round.eventId]);
+    const states = await store.getGames(boards.map((b) => b.gameId));
+    const games = boards.flatMap((b, i) => {
       const state = states[i];
       return state ? [toSummary(state, undefined, b.board)] : [];
     });

@@ -27,6 +27,12 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [~] Vitest unit tests: PGN parsing, diffing, clock math (shared), ingestor, replay, routes, socket — done; frontend game store pending.
 - **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.
 
+## Revamp (owner request 2026-11-27, design in [16](16-design.md))
+- [x] **Chunk 1 — backend API:** match catalog + admin settings in the store, admin login (password + signed cookie), `/api/matches*`, standings proxy, worker follows the matches the admin switched on (stream + polling, D-91). Verified live.
+- [ ] **Chunk 2 — viewer frontend:** new tokens/fonts, screen 1 (matches list), screen 2 (match boards + round tabs), screen 3 (board + players + standings).
+- [ ] **Chunk 3 — admin UI:** `/admin` login, A1 live matches with switches/feature star, A2 match settings.
+- Deployment to Vercel resumes after the revamp (hosting choice still open).
+
 ## Phase 2 — Tournaments (weeks 4–5)
 - [x] Lichess Broadcast adapter: list broadcasts, stream live rounds (top board of each round featured on home; verified live, D-73..D-79).
 - [ ] Decide Redis/Postgres hosting for dev (Homebrew vs Upstash/Neon); add Prisma schema + first migration.

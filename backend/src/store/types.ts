@@ -12,6 +12,9 @@ export interface Store {
   getGames(ids: readonly string[]): Promise<(GameState | null)[]>;
   getRound(id: string): Promise<RoundInfo | null>;
   setRound(round: RoundInfo, options?: { ttlMs?: number }): Promise<void>;
+  /** Small named JSON documents (catalog, match settings, standings…; key `doc:{name}`). */
+  getDoc<T>(name: string): Promise<T | null>;
+  setDoc(name: string, value: unknown, options?: { ttlMs?: number }): Promise<void>;
   /** Current featured games for the home page (Redis key `featured`). */
   getFeatured(): Promise<GameSummary[]>;
   setFeatured(list: GameSummary[]): Promise<void>;

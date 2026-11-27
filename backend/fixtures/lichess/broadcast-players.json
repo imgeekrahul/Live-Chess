@@ -1,0 +1,192 @@
+[
+  {
+    "name": "Yip, Carissa",
+    "title": "IM",
+    "rating": 2453,
+    "fideId": 2090732,
+    "fed": "USA",
+    "played": 2,
+    "score": 2,
+    "ratingsMap": {
+      "standard": 2453
+    },
+    "ratingDiffs": {
+      "standard": 11
+    },
+    "performances": {
+      "standard": 3293
+    },
+    "rank": 1
+  },
+  {
+    "name": "Svane, Rasmus",
+    "title": "GM",
+    "rating": 2622,
+    "fideId": 4657101,
+    "fed": "GER",
+    "played": 2,
+    "score": 1.5,
+    "ratingsMap": {
+      "standard": 2622
+    },
+    "ratingDiffs": {
+      "standard": 3
+    },
+    "performances": {
+      "standard": 2743
+    },
+    "rank": 2
+  },
+  {
+    "name": "Bartel, Mateusz",
+    "title": "GM",
+    "rating": 2551,
+    "fideId": 1112635,
+    "fed": "POL",
+    "played": 2,
+    "score": 1.5,
+    "ratingsMap": {
+      "standard": 2551
+    },
+    "ratingDiffs": {
+      "standard": 3
+    },
+    "performances": {
+      "standard": 2678
+    },
+    "rank": 3
+  },
+  {
+    "name": "Dehtiarov, Roman",
+    "title": "GM",
+    "rating": 2502,
+    "fideId": 14186640,
+    "fed": "UKR",
+    "played": 2,
+    "score": 1.5,
+    "ratingsMap": {
+      "standard": 2502
+    },
+    "ratingDiffs": {
+      "standard": 4
+    },
+    "performances": {
+      "standard": 2671
+    },
+    "rank": 4
+  },
+  {
+    "name": "Dronavalli, Harika",
+    "title": "GM",
+    "rating": 2444,
+    "fideId": 5015197,
+    "fed": "IND",
+    "played": 2,
+    "score": 1,
+    "ratingsMap": {
+      "standard": 2444
+    },
+    "ratingDiffs": {
+      "standard": 2
+    },
+    "performances": {
+      "standard": 2526
+    },
+    "rank": 5
+  },
+  {
+    "name": "Banerjee, Supratit",
+    "title": "IM",
+    "rating": 2413,
+    "fideId": 2410079,
+    "fed": "ENG",
+    "played": 2,
+    "score": 1,
+    "ratingsMap": {
+      "standard": 2413
+    },
+    "ratingDiffs": {
+      "standard": 2
+    },
+    "performances": {
+      "standard": 2471
+    },
+    "rank": 6
+  },
+  {
+    "name": "Fernandez, Daniel Howard",
+    "title": "GM",
+    "rating": 2526,
+    "fideId": 5801605,
+    "fed": "ENG",
+    "played": 2,
+    "score": 0.5,
+    "ratingsMap": {
+      "standard": 2526
+    },
+    "ratingDiffs": {
+      "standard": -3
+    },
+    "performances": {
+      "standard": 2393
+    },
+    "rank": 7
+  },
+  {
+    "name": "Rozen, Eytan",
+    "title": "GM",
+    "rating": 2512,
+    "fideId": 2816750,
+    "fed": "ISR",
+    "played": 2,
+    "score": 0.5,
+    "ratingsMap": {
+      "standard": 2512
+    },
+    "ratingDiffs": {
+      "standard": -5
+    },
+    "performances": {
+      "standard": 2302
+    },
+    "rank": 8
+  },
+  {
+    "name": "Grieve, Harry",
+    "title": "GM",
+    "rating": 2489,
+    "fideId": 426520,
+    "fed": "ENG",
+    "played": 2,
+    "score": 0.5,
+    "ratingsMap": {
+      "standard": 2489
+    },
+    "ratingDiffs": {
+      "standard": -6
+    },
+    "performances": {
+      "standard": 2269
+    },
+    "rank": 9
+  },
+  {
+    "name": "Jumabayev, Rinat",
+    "title": "GM",
+    "rating": 2574,
+    "fideId": 13702661,
+    "fed": "KAZ",
+    "played": 2,
+    "score": 0,
+    "ratingsMap": {
+      "standard": 2574
+    },
+    "ratingDiffs": {
+      "standard": -11
+    },
+    "performances": {
+      "standard": 1737
+    },
+    "rank": 10
+  }
+]

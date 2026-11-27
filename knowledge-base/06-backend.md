@@ -15,6 +15,7 @@ backend/src/
 │   ├── lichessBroadcast.ts polls /api/broadcast/top, one PGN stream per ongoing round (D-73)
 │   ├── lichessBroadcastGame.ts  broadcast PGN game → GameSnapshot (ids, players, clocks)
 │   ├── pgnStream.ts   splits a streamed multi-game PGN into complete games
+│   (broadcast source also publishes the match catalog, rounds lists and standings as store docs, D-91)
 │   ├── lichessTv.ts   polls /api/tv/channels, one game stream per featured game (D-37)
 │   ├── lichessGame.ts parser: game-stream lines → GameSnapshot (UCI→SAN, board check)
 │   ├── lichessClient.ts the only lichess.org caller; UA, token, 429 cooldown, 500 ms request spacing, ≤ 8 open streams

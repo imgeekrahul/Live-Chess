@@ -27,6 +27,7 @@ Read in order the first time. After that, each file stands alone as a reference.
 | 13 | [Roadmap](13-roadmap.md) | Phased build plan with milestones and checklists |
 | 14 | [Glossary](14-glossary.md) | Chess and technical terms |
 | 15 | [Decision log](15-decisions.md) | Dated decisions taken with the product owner (read this first when resuming work) |
+| 16 | [Design](16-design.md) | Approved design board: look, viewer screens, admin screens, data per screen |
 
 ## One-paragraph summary
 
@@ -45,7 +46,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Phase 1 part 7 done** (2026-11-27): Redis store/pub-sub + worker leader lock; `ROLE=api`/`ROLE=worker` split works over Redis (tested with ioredis-mock). 156 tests passing. **Phase 1 complete.**
 - **Phase 2 part 1 done** (2026-11-27): Lichess Broadcast source — follows the 2 best ongoing rounds, top board of each on the home page; request spacing + stream cap after hitting real Lichess limits. 169 tests passing.
 - **Phase 2 part 2 done** (2026-11-27): live round page — every board of a broadcast round, batched `round:board` updates, links from home and game pages. 181 tests passing.
-- Next (blocked on owner decision): Redis/Postgres hosting (Homebrew vs Upstash/Neon) → Prisma schema → events list, event pages, standings, finished-game archive.
+- **Design approved + revamp chunk 1 done** (2026-11-27): design spec in [16](16-design.md); backend API for matches, standings and the admin area (D-84..D-93). 205 tests passing.
+- Next: revamp chunk 2 (viewer frontend), then chunk 3 (admin UI); Vercel deployment after that (hosting choice still open).
 
 ## Design principles
 

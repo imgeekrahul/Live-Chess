@@ -2,6 +2,21 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Design revamp (owner approved the design board)
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-84 | Design | Design board approved: https://claude.ai/artifact/2ncHpQAVZLBUTLBgV3ZCZp; written spec in [16-design](16-design.md) (tokens, five screens). The old dark-green look and the home grid of boards (D-17, D-50, D-78 ordering) are **replaced**. | Owner: "the UI is not looking amazing"; wants list → boards → board+players+standings. |
+| D-85 | Viewer flow | `/` = list of live **matches** (no boards); `/match/:eventId` = all boards with round tabs; `/game/:id` = board + player cards + moves + standings. | Owner's sequence. |
+| D-86 | Admin | An admin area decides what the site shows: per match **Show on site**, one **Featured** match, display name, category, order, hidden boards, featured board. Changes apply within a second. | Owner request. |
+| D-87 | Admin sign-in (**default chosen; owner didn't answer**) | One shared admin password `ADMIN_PASSWORD` (env) → HMAC-signed, httpOnly, `SameSite=Strict` cookie (12 h) using `ADMIN_SESSION_SECRET`; login rate-limited; admin API disabled when unset. Multiple admin accounts later (needs Postgres). | Simplest secure option without a database. |
+| D-88 | Default visibility | A match the admin has never touched is shown if its Lichess tier ≥ `LICHESS_BROADCAST_MIN_TIER` (4); any admin choice overrides it. Settings live in the store (`match-settings`; Redis in production, lost on restart in memory mode). | Site isn't empty before the admin acts. |
+| D-89 | Standings | From Lichess `GET /broadcast/{tourId}/players` (rank, score, played, performance), cached 60 s. No Postgres needed for standings. | Verified live; real data instead of computing from partial results. |
+| D-91 | Following many rounds | The first `LICHESS_BROADCAST_MAX_ROUNDS` (2) visible ongoing rounds get a **stream**; up to 8 more are **polled** (`GET /api/broadcast/round/{id}.pgn` every 30 s, no stream slot). Tournament rounds lists + standings refresh every **2 min** per visible tournament (max 8). | Live test: admin-visible matches beyond the stream budget had no boards, and a boot burst of refreshes caused a 429. After the change: 0 × 429 in 2.5 min with 5 rounds followed. |
+| D-92 | Public list window | Viewers see visible matches that are **live or start within 24 h**; the admin sees everything Lichess lists (~50). | Lichess "active" includes rounds weeks away. |
+| D-93 | Lichess TV as a match | TV is one match (`lichess-tv`) with one round (`lichess-tv-now`) whose boards are the channel games, so screens 1–3 treat it like a tournament (no standings). | One flow for everything. |
+| D-90 | Revamp order | Three chunks with owner review between them: backend API → viewer frontend → admin UI. | Step-by-step workflow (D-21). |
+
 ## 2026-11-27 — Phase 2 part 2 (live round page)
 
 Hosting for Redis/Postgres is still undecided, so this milestone ("every board of a round live", KB 13) is built on the hot store only.

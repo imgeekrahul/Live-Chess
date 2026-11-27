@@ -30,4 +30,15 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ PORT: 'abc' })).toThrow(/PORT/);
     expect(() => loadEnv({ REDIS_URL: 'http://nope' })).toThrow(/REDIS_URL/);
   });
+
+  it('needs both admin secrets or neither', () => {
+    expect(() => loadEnv({ ADMIN_PASSWORD: 'long enough pass' })).toThrow(/ADMIN_SESSION_SECRET/);
+    expect(() =>
+      loadEnv({ ADMIN_PASSWORD: 'short', ADMIN_SESSION_SECRET: 'x'.repeat(32) }),
+    ).toThrow(/12/);
+    expect(
+      loadEnv({ ADMIN_PASSWORD: 'long enough pass', ADMIN_SESSION_SECRET: 'x'.repeat(32) })
+        .ADMIN_PASSWORD,
+    ).toBe('long enough pass');
+  });
 });

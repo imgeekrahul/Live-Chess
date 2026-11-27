@@ -98,6 +98,14 @@ export class Ingestor implements SourceSink {
     this.#scheduleHome();
   }
 
+  getDoc<T>(name: string): Promise<T | null> {
+    return this.#o.store.getDoc<T>(name);
+  }
+
+  setDoc(name: string, value: unknown, options?: { ttlMs?: number }): Promise<void> {
+    return this.#o.store.setDoc(name, value, options);
+  }
+
   async setRound(round: RoundInfo): Promise<void> {
     this.#roundBoards.set(round.id, new Map(round.boards.map((b) => [b.gameId, b.board])));
     await this.#o.store.setRound(

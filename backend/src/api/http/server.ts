@@ -6,10 +6,13 @@ import type { Env } from '../../config/env.ts';
 import type { Logger } from '../../config/logger.ts';
 import type { PubSub, Store } from '../../store/index.ts';
 import { attachLiveSocket } from '../ws/liveSocket.ts';
+import { registerAdminRoutes } from './admin.ts';
+import { registerMatchRoutes } from './matches.ts';
 import { registerRoutes } from './routes.ts';
 
 export interface ServerDeps {
-  env: Pick<Env, 'NODE_ENV' | 'WEB_ORIGIN'>;
+  env: Pick<Env, 'NODE_ENV' | 'WEB_ORIGIN'> &
+    Partial<Pick<Env, 'LICHESS_BROADCAST_MIN_TIER' | 'ADMIN_PASSWORD' | 'ADMIN_SESSION_SECRET'>>;
   logger: Logger;
   store: Store;
   /** When given, the Socket.IO `/live` namespace is attached and bridged to this bus. */
@@ -54,6 +57,24 @@ export async function buildServer({ env, logger, store, pubsub }: ServerDeps) {
   });
 
   registerRoutes(app, store);
+
+  const minTier = env.LICHESS_BROADCAST_MIN_TIER ?? 4;
+
+  registerMatchRoutes(app, store, minTier);
+
+  registerAdminRoutes(app, {
+    store,
+
+    pubsub,
+
+    password: env.ADMIN_PASSWORD,
+
+    secret: env.ADMIN_SESSION_SECRET,
+
+    minTier,
+
+    secureCookie: env.NODE_ENV === 'production',
+  });
 
   if (pubsub) {
     const live = await attachLiveSocket(app.server, {

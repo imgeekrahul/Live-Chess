@@ -14,6 +14,9 @@ export interface SourceSink {
   setFeatured(slot: string, entry: FeaturedEntry | null): void;
   /** Create/replace a tournament round's info and board list (round page, KB 07). */
   setRound(round: RoundInfo): Promise<void>;
+  /** Small shared JSON docs: catalog, admin settings, event rounds, standings (KB 16). */
+  getDoc<T>(name: string): Promise<T | null>;
+  setDoc(name: string, value: unknown, options?: { ttlMs?: number }): Promise<void>;
 }
 
 /** One adapter per provider (KB 03 "The source adapter contract"). */

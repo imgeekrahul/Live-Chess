@@ -1,4 +1,4 @@
-import { APP_NAME } from '@chess/shared';
+import { APP_NAME, DOCS, SETTINGS_CHANNEL, type WorkerStatus } from '@chess/shared';
 import type { Env } from '../config/env.ts';
 import type { Logger } from '../config/logger.ts';
 import { LichessBroadcastSource } from '../sources/lichessBroadcast.ts';
@@ -50,14 +50,15 @@ export async function startSources(
         })
       : undefined;
 
+  let broadcast: LichessBroadcastSource | undefined;
   if (lichess && env.LICHESS_BROADCAST_ENABLED) {
     sources.push(
-      new LichessBroadcastSource({
+      (broadcast = new LichessBroadcastSource({
         client: lichess,
         minTier: env.LICHESS_BROADCAST_MIN_TIER,
         maxRounds: env.LICHESS_BROADCAST_MAX_ROUNDS,
         logger: logger.child({ mod: 'lichess-broadcast' }),
-      }),
+      })),
     );
   }
 
@@ -84,8 +85,28 @@ export async function startSources(
   for (const s of sources) await s.start(ingestor);
   logger.info({ sources: sources.map((s) => s.name) }, 'sources started');
 
+  // Admin changes (API → bus) make the broadcast source re-poll at once (KB 16, D-86).
+  const unsubscribe = await pubsub.subscribe(SETTINGS_CHANNEL, () => broadcast?.requestPoll());
+
+  // Heartbeat for the admin's worker box.
+  const writeStatus = () => {
+    const status: WorkerStatus = {
+      openStreams: lichess?.openStreams ?? 0,
+      maxStreams: lichess?.maxStreams ?? 0,
+      followedRounds: broadcast?.roundIds ?? [],
+      at: new Date().toISOString(),
+    };
+    void store.setDoc(DOCS.workerStatus, status, { ttlMs: 90_000 }).catch((err: unknown) => {
+      logger.warn({ err }, 'failed to write worker status');
+    });
+  };
+  writeStatus();
+  const statusTimer = setInterval(writeStatus, 30_000);
+
   return {
     async stop() {
+      clearInterval(statusTimer);
+      await unsubscribe();
       await Promise.all(sources.map((s) => s.stop()));
       await ingestor.stop();
       logger.info('sources stopped');
