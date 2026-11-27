@@ -25,6 +25,7 @@ frontend/src/
 - Phase 1 also ships: keyboard shortcuts + `?ply=`, reconnecting banner + skeletons, move sounds (off by default), engine eval bar (D-19).
 
 ### Revamp (2026-11-27, KB 16, D-94..D-96)
+Admin (D-97): `app/AdminRoute.tsx` lazy-loads `pages/admin/AdminApp.tsx` (`AdminLoginPage`, `AdminMatchesPage` = A1, `AdminMatchPage` = A2); `features/admin/` (`adminApi`, `adminView` pure helpers, `useAdmin` with optimistic patch); `components/Switch`.
 Pages: `MatchesPage` (screen 1), `MatchPage` (screen 2, round tabs, size toggle), `GamePage` (screen 3: board, Players/Moves tabs, standings). Features: `features/matches/` (`matchList.ts` pure helpers, `MatchRow`, `useMatches`/`useMatch`/`useStandings`), `features/match/BoardCard`, `features/players/` (`PlayerCard`, `StandingsTable`). Shared: `components/Breadcrumb`, `LiveBadge`, `LogoMark`. The sections below describe the pre-revamp build where they differ.
 
 ### Built so far (2026-11-27)

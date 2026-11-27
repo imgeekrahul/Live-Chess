@@ -14,7 +14,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { PubSub, Store } from '../../store/index.ts';
 import { loadMatchData, sortMatches, type SettingsMap } from './matchView.ts';
-import { GameIdSchema } from './routes.ts';
+import { GameIdSchema, roundResponse } from './routes.ts';
 
 /**
  * Admin area API (KB 16 A1/A2, D-86/D-87): one shared password → signed session cookie.
@@ -179,6 +179,21 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps): void
     reply.header('cache-control', 'no-store');
     return body;
   });
+
+  // Every board of a round, including ones the admin hid (A2 needs their players).
+  app.get<{ Params: { roundId: string } }>(
+    '/api/admin/rounds/:roundId',
+    { preHandler: requireAdmin },
+    async (req, reply) => {
+      const id = GameIdSchema.safeParse(req.params.roundId);
+      if (!id.success) return reply.status(400).send(error('BAD_ROUND_ID', 'Invalid round id'));
+      const round = await deps.store.getRound(id.data);
+      if (!round)
+        return reply.status(404).send(error('ROUND_NOT_FOUND', `Round ${id.data} does not exist`));
+      reply.header('cache-control', 'no-store');
+      return roundResponse(deps.store, round, round.boards);
+    },
+  );
 
   app.patch<{ Params: { matchId: string } }>(
     '/api/admin/matches/:matchId',

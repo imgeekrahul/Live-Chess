@@ -178,4 +178,29 @@ describe('admin API', () => {
     const res = await a.inject({ method: 'POST', url: '/api/admin/logout' });
     expect(String(res.headers['set-cookie'])).toMatch(/lb_admin=; .*Max-Age=0/);
   });
+
+  it('GET /api/admin/rounds/:id includes boards hidden from viewers', async () => {
+    const { app: a, store } = await setup();
+    const { emptyGame, round } = await import('../../test/fixtures.ts');
+    await store.setGame(emptyGame('g1'));
+    await store.setGame(emptyGame('g2'));
+    await store.setRound(
+      round(
+        [
+          { board: 1, gameId: 'g1' },
+          { board: 2, gameId: 'g2' },
+        ],
+        { id: 'r1', eventId: 'a' },
+      ),
+    );
+    await store.setDoc(DOCS.settings, { a: { hiddenBoards: [2] } });
+    const cookie = await login(a);
+    expect((await a.inject('/api/rounds/r1')).json<{ games: unknown[] }>().games).toHaveLength(1);
+    expect((await a.inject('/api/admin/rounds/r1')).statusCode).toBe(401);
+    expect(
+      (await a.inject({ url: '/api/admin/rounds/r1', headers: { cookie } })).json<{
+        games: unknown[];
+      }>().games,
+    ).toHaveLength(2);
+  });
 });

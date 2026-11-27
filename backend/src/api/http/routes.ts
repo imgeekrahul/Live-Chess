@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApiError, GameState, LiveResponse, RoundResponse } from '@chess/shared';
+import type { ApiError, GameState, LiveResponse, RoundInfo, RoundResponse } from '@chess/shared';
 import { DOCS, type MatchSettings } from '@chess/shared';
 import { toSummary } from '../../domain/gameState.ts';
 import { visibleBoards } from './matchView.ts';
@@ -41,24 +41,26 @@ export function registerRoutes(app: FastifyInstance, store: Store): void {
     }
     // Boards the admin hid (D-86) are left out.
     const settings = await store.getDoc<Record<string, MatchSettings>>(DOCS.settings);
-    const boards = visibleBoards(round, settings?.[round.eventId]);
-    const states = await store.getGames(boards.map((b) => b.gameId));
-    const games = boards.flatMap((b, i) => {
-      const state = states[i];
-      return state ? [toSummary(state, undefined, b.board)] : [];
-    });
-    const { id: roundId, eventId, eventName, name, status, sourceUrl, updatedAt } = round;
-    const info = {
-      id: roundId,
-      eventId,
-      eventName,
-      name,
-      status,
-      updatedAt,
-      ...(sourceUrl && { sourceUrl }),
-    };
+    const body = await roundResponse(store, round, visibleBoards(round, settings?.[round.eventId]));
     reply.header('cache-control', 'public, max-age=2, stale-while-revalidate=5');
-    const body: RoundResponse = { round: info, games };
     return body;
   });
+}
+
+/** Round info (without the raw board list) + a summary per board, in board order. */
+export async function roundResponse(
+  store: Store,
+  round: RoundInfo,
+  boards: RoundInfo['boards'],
+): Promise<RoundResponse> {
+  const states = await store.getGames(boards.map((b) => b.gameId));
+  const games = boards.flatMap((b, i) => {
+    const state = states[i];
+    return state ? [toSummary(state, undefined, b.board)] : [];
+  });
+  const { id, eventId, eventName, name, status, sourceUrl, updatedAt } = round;
+  return {
+    round: { id, eventId, eventName, name, status, updatedAt, ...(sourceUrl && { sourceUrl }) },
+    games,
+  };
 }

@@ -14,6 +14,7 @@ Base URL: `/api`. JSON everywhere. Times are ISO-8601 UTC strings; durations in 
 | POST | `/api/admin/logout` | clears the cookie | admin |
 | GET | `/api/admin/session` | `{ ok: true }` or 401 | admin |
 | GET | `/api/admin/matches` | every discovered match + its settings + whether it is streaming | admin |
+| GET | `/api/admin/rounds/:roundId` | every board of a round, including hidden ones (D-98) | admin |
 | PATCH | `/api/admin/matches/:eventId` | partial settings `{ visible, featured, displayName, category, order, hiddenBoards, featuredBoard }` → updated match | admin |
 
 ### Original plan
