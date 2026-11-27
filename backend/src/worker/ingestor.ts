@@ -30,6 +30,17 @@ export interface IngestorOptions {
  * Turns source snapshots into stored state + published live events (KB 06 pipeline).
  * Snapshots for the same game are processed strictly in order.
  */
+/** Home order: tournament boards first, then Lichess TV, then anything else (replay). */
+const SLOT_PRIORITY = ['broadcast:', 'tv:'];
+export function featuredOrder(slots: Map<string, FeaturedEntry>): FeaturedEntry[] {
+  const rank = (slot: string) => {
+    const i = SLOT_PRIORITY.findIndex((p) => slot.startsWith(p));
+    return i < 0 ? SLOT_PRIORITY.length : i;
+  };
+  // Array.prototype.sort is stable, so slots keep insertion order within a group.
+  return [...slots.entries()].sort(([a], [b]) => rank(a) - rank(b)).map(([, e]) => e);
+}
+
 export class Ingestor implements SourceSink {
   readonly #o: Required<IngestorOptions>;
   readonly #queues = new Map<string, Promise<void>>();
@@ -125,7 +136,7 @@ export class Ingestor implements SourceSink {
     try {
       const featured = [];
       const seen = new Set<string>();
-      for (const { gameId, label } of this.#featured.values()) {
+      for (const { gameId, label } of featuredOrder(this.#featured)) {
         if (seen.has(gameId)) continue; // same game in two slots: keep the first
         seen.add(gameId);
         const state = await store.getGame(gameId);

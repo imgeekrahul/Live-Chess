@@ -1,0 +1,142 @@
+{
+  "round": {
+    "id": "e9QH1cVl",
+    "name": "Round 2",
+    "slug": "round-2",
+    "ongoing": true,
+    "startsAt": 1795708800000,
+    "url": "https://lichess.org/broadcast/london-chess-classic-2026-challengers/round-2/e9QH1cVl"
+  },
+  "games": [
+    {
+      "id": "YimqDWX1",
+      "name": "Banerjee, Supratit - Grieve, Harry",
+      "fen": "5r2/8/p2p1k2/1p1P2n1/5q2/P5RB/1PP5/1K4Q1 w - - 1 43",
+      "players": [
+        {
+          "name": "Banerjee, Supratit",
+          "title": "IM",
+          "rating": 2413,
+          "fideId": 2410079,
+          "fed": "ENG",
+          "clock": 309600
+        },
+        {
+          "name": "Grieve, Harry",
+          "title": "GM",
+          "rating": 2489,
+          "fideId": 426520,
+          "fed": "ENG",
+          "clock": 126700
+        }
+      ],
+      "lastMove": "g6f6",
+      "thinkTime": 428,
+      "status": "*"
+    },
+    {
+      "id": "OICsg38d",
+      "name": "Dehtiarov, Roman - Rozen, Eytan",
+      "fen": "8/P1R3p1/7p/5k2/2p5/4P2P/r5P1/3K4 b - - 5 41",
+      "players": [
+        {
+          "name": "Dehtiarov, Roman",
+          "title": "GM",
+          "rating": 2502,
+          "fideId": 14186640,
+          "fed": "UKR",
+          "clock": 11100
+        },
+        {
+          "name": "Rozen, Eytan",
+          "title": "GM",
+          "rating": 2512,
+          "fideId": 2816750,
+          "fed": "ISR",
+          "clock": 37700
+        }
+      ],
+      "lastMove": "e1d1",
+      "thinkTime": 242,
+      "status": "*"
+    },
+    {
+      "id": "o3PVfI2u",
+      "name": "Bartel, Mateusz - Dronavalli, Harika",
+      "fen": "6k1/5p2/p2q2p1/2p4p/7P/PPQ2PP1/5K2/8 b - - 0 43",
+      "players": [
+        {
+          "name": "Bartel, Mateusz",
+          "title": "GM",
+          "rating": 2551,
+          "fideId": 1112635,
+          "fed": "POL",
+          "clock": 28100
+        },
+        {
+          "name": "Dronavalli, Harika",
+          "title": "GM",
+          "rating": 2444,
+          "fideId": 5015197,
+          "fed": "IND",
+          "clock": 20300
+        }
+      ],
+      "lastMove": "a2a3",
+      "thinkTime": 114,
+      "status": "*"
+    },
+    {
+      "id": "kvaYAnBJ",
+      "name": "Svane, Rasmus - Fernandez, Daniel Howard",
+      "fen": "5k2/2R3pp/p7/2Nb1p2/1P5P/r4P2/6P1/6K1 b - - 0 39",
+      "players": [
+        {
+          "name": "Svane, Rasmus",
+          "title": "GM",
+          "rating": 2622,
+          "fideId": 4657101,
+          "fed": "GER",
+          "clock": 5300
+        },
+        {
+          "name": "Fernandez, Daniel Howard",
+          "title": "GM",
+          "rating": 2526,
+          "fideId": 5801605,
+          "fed": "ENG",
+          "clock": 14300
+        }
+      ],
+      "lastMove": "h2h4",
+      "thinkTime": 67,
+      "status": "*"
+    },
+    {
+      "id": "3DJjZIEy",
+      "name": "Yip, Carissa - Jumabayev, Rinat",
+      "fen": "4r3/R1bk1p2/3pbp1p/1p1B4/1P2PNP1/6KP/5P2/8 w - - 10 41",
+      "players": [
+        {
+          "name": "Yip, Carissa",
+          "title": "IM",
+          "rating": 2453,
+          "fideId": 2090732,
+          "fed": "USA",
+          "clock": 21600
+        },
+        {
+          "name": "Jumabayev, Rinat",
+          "title": "GM",
+          "rating": 2574,
+          "fideId": 13702661,
+          "fed": "KAZ",
+          "clock": 3300
+        }
+      ],
+      "lastMove": "c8e8",
+      "thinkTime": 25,
+      "status": "*"
+    }
+  ]
+}

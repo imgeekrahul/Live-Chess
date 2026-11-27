@@ -28,6 +28,7 @@ function fakeLichess(channels: () => TvChannels) {
     token: 'secret',
     logger,
     fetch: fetchFn as typeof fetch,
+    minIntervalMs: 0,
   });
   return { client, calls };
 }
@@ -107,5 +108,58 @@ describe('LichessClient', () => {
     const t0 = Date.now();
     await client.getTvChannels(signal);
     expect(Date.now() - t0).toBeGreaterThanOrEqual(70);
+  });
+
+  it('spaces out request starts to avoid burst rate limits', async () => {
+    const starts: number[] = [];
+    const client = new LichessClient({
+      baseUrl: 'https://lichess.test',
+      userAgent: 'Test/1',
+      logger,
+      fetch: (async () => {
+        starts.push(Date.now());
+        return Response.json({});
+      }) as typeof fetch,
+      minIntervalMs: 40,
+    });
+    const signal = new AbortController().signal;
+    await Promise.all([1, 2, 3].map(() => client.getTvChannels(signal)));
+    expect(starts[1]! - starts[0]!).toBeGreaterThanOrEqual(35);
+    expect(starts[2]! - starts[1]!).toBeGreaterThanOrEqual(35);
+  });
+
+  it('caps concurrent streams; a queued stream starts when one ends, aborted waiters are skipped', async () => {
+    const client = new LichessClient({
+      baseUrl: 'https://lichess.test',
+      userAgent: 'Test/1',
+      logger,
+      minIntervalMs: 0,
+      maxStreams: 2,
+      fetch: (async () =>
+        new Response(
+          new ReadableStream({
+            start: (c) => c.enqueue(new TextEncoder().encode('{}\n')),
+          }),
+        )) as typeof fetch,
+    });
+    const open = new AbortController().signal;
+    const stream = (signal: AbortSignal) => client.streamGame('x', { signal, stallMs: 5_000 });
+    const s1 = stream(open);
+    const s2 = stream(open);
+    await s1.next();
+    await s2.next();
+    expect(client.openStreams).toBe(2);
+
+    const aborted = new AbortController();
+    const waitingAborted = stream(aborted.signal).next();
+    const waitingOk = stream(open).next();
+    aborted.abort(new Error('stop'));
+    await expect(waitingAborted).rejects.toThrow('stop');
+
+    // Consumer stops stream 1: its slot goes to the live waiter, not the aborted one.
+    await s1.return(undefined);
+    await expect(waitingOk).resolves.toMatchObject({ done: false });
+    expect(client.openStreams).toBe(2);
+    await s2.return(undefined);
   });
 });

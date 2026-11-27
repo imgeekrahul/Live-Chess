@@ -1,6 +1,7 @@
 import { APP_NAME } from '@chess/shared';
 import type { Env } from '../config/env.ts';
 import type { Logger } from '../config/logger.ts';
+import { LichessBroadcastSource } from '../sources/lichessBroadcast.ts';
 import { LichessClient } from '../sources/lichessClient.ts';
 import { LichessTvSource } from '../sources/lichessTv.ts';
 import { DEFAULT_FIXTURES, ReplaySource } from '../sources/replay.ts';
@@ -19,6 +20,9 @@ type WorkerEnv = Pick<
   | 'REPLAY_INTERVAL_MS'
   | 'LICHESS_TV_ENABLED'
   | 'LICHESS_TV_CHANNELS'
+  | 'LICHESS_BROADCAST_ENABLED'
+  | 'LICHESS_BROADCAST_MIN_TIER'
+  | 'LICHESS_BROADCAST_MAX_ROUNDS'
   | 'LICHESS_BASE_URL'
   | 'LICHESS_TOKEN'
   | 'LICHESS_CONTACT'
@@ -35,16 +39,32 @@ export async function startSources(
   const ingestor = new Ingestor({ store, pubsub, logger: logger.child({ mod: 'ingestor' }) });
   const sources: Source[] = [];
 
-  if (env.LICHESS_TV_ENABLED) {
-    const client = new LichessClient({
-      baseUrl: env.LICHESS_BASE_URL,
-      userAgent: userAgent(env.LICHESS_CONTACT),
-      token: env.LICHESS_TOKEN,
-      logger: logger.child({ mod: 'lichess' }),
-    });
+  // One client for all Lichess sources, so a 429 pauses every request (KB 03).
+  const lichess =
+    env.LICHESS_TV_ENABLED || env.LICHESS_BROADCAST_ENABLED
+      ? new LichessClient({
+          baseUrl: env.LICHESS_BASE_URL,
+          userAgent: userAgent(env.LICHESS_CONTACT),
+          token: env.LICHESS_TOKEN,
+          logger: logger.child({ mod: 'lichess' }),
+        })
+      : undefined;
+
+  if (lichess && env.LICHESS_BROADCAST_ENABLED) {
+    sources.push(
+      new LichessBroadcastSource({
+        client: lichess,
+        minTier: env.LICHESS_BROADCAST_MIN_TIER,
+        maxRounds: env.LICHESS_BROADCAST_MAX_ROUNDS,
+        logger: logger.child({ mod: 'lichess-broadcast' }),
+      }),
+    );
+  }
+
+  if (lichess && env.LICHESS_TV_ENABLED) {
     sources.push(
       new LichessTvSource({
-        client,
+        client: lichess,
         channels: env.LICHESS_TV_CHANNELS,
         logger: logger.child({ mod: 'lichess-tv' }),
       }),

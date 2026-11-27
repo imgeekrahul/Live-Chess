@@ -12,14 +12,16 @@ backend/src/
 │   ├── pgn.ts         parse multi-game PGN, extract clocks/eval
 │   └── diff.ts        compare old vs new move lists → 'append' | 'reset' | 'none'
 ├── sources/           one adapter per provider
-│   ├── lichessBroadcast.ts
+│   ├── lichessBroadcast.ts polls /api/broadcast/top, one PGN stream per ongoing round (D-73)
+│   ├── lichessBroadcastGame.ts  broadcast PGN game → GameSnapshot (ids, players, clocks)
+│   ├── pgnStream.ts   splits a streamed multi-game PGN into complete games
 │   ├── lichessTv.ts   polls /api/tv/channels, one game stream per featured game (D-37)
 │   ├── lichessGame.ts parser: game-stream lines → GameSnapshot (UCI→SAN, board check)
-│   ├── lichessClient.ts the only lichess.org caller; UA, token, 429 cooldown
+│   ├── lichessClient.ts the only lichess.org caller; UA, token, 429 cooldown, 500 ms request spacing, ≤ 8 open streams
 │   ├── supervisor.ts  reconnect loop with backoff + jitter
 │   ├── replay.ts      fake-live game from a PGN fixture (Phase 1, dev/demo/tests)
 │   ├── pgnPoller.ts
-│   ├── ndjson.ts      shared NDJSON stream reader with reconnect/backoff
+│   ├── ndjson.ts      shared text/NDJSON stream reader (watchdog, 429/HTTP errors)
 │   └── types.ts       Source / SourceSink / FeaturedEntry (sources push full GameSnapshots, D-31)
 ├── store/             types.ts (Store + PubSub interfaces), memoryStore.ts (default, no REDIS_URL), redisStore.ts; db (Prisma) repos from Phase 2
 ├── worker/            index.ts – starts adapters (+ leader lock in Redis mode); ingestor.ts – snapshot → reduceGame → store + publish

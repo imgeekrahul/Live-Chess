@@ -32,11 +32,13 @@ Key endpoints (base `https://lichess.org`):
 | Export round PGN (snapshot) | `GET /api/broadcast/round/{broadcastRoundId}.pgn` |
 | **Stream round PGN live** | `GET /api/stream/broadcast/round/{broadcastRoundId}.pgn` — keeps the connection open and sends the updated PGN of a game whenever it changes |
 
-Implementation notes:
-- On worker start: fetch the snapshot PGN of each live round (full state), then open the stream for changes.
-- Each streamed chunk is a full PGN of **one game** — parse it, diff against our stored move list, and emit either `move` (appended) or `reset` (moves changed/shrank).
-- PGN includes `[%clk]` comments → clocks.
-- Game identity: use the Lichess chapter/game id included in the PGN tags (e.g. `[GameURL ...]` / `[ChapterURL ...]`) — inspect real data to confirm the tag names.
+Implementation notes (**verified against the live API 2026-11-27**; samples in `backend/fixtures/lichess/broadcast-*`):
+- `GET /api/broadcast/top?page=1` → `{ active: [{ tour: { id, name, slug, tier (3–5), dates, … }, round: { id, name, slug, ongoing?, startsAt } }], upcoming, past }`. `ongoing: true` only while a round is being played (absent between rounds).
+- `GET /api/broadcast/-/-/{roundId}` (slugs can be `-`) → `{ round, tour, games: [{ id, name, fen, players: [{ name, title, rating, fideId, fed, clock (centiseconds) }×2], lastMove, thinkTime (seconds since last move), status }] }`.
+- **The round stream sends every game's full PGN on connect**, then the full PGN of one game each time it changes — no separate snapshot needed. Games are separated by `\n\n\n`.
+- PGN tags: `Event`, `Site` and **`GameURL`** (both end in the 8-char chapter id = our game identity), `Round "2.4"` (board 4), `White/Black`, `WhiteElo`, `WhiteTitle`, `WhiteFideId`, `Variant`, `BroadcastName`, `BroadcastURL`. No federation in PGN (use the round JSON `fed`).
+- `[%clk]` comments → clocks. For a game joined mid-think, back-date the clock start by `thinkTime` (D-75).
+- **Limits (anonymous):** opening ~8–11 streams from one IP got HTTP 429 on the last one (the exact rule is unclear — it seems to depend on recent requests too). We cap open streams at 8 across all Lichess sources, space request starts by 500 ms, and follow **2 rounds** by default (D-76, D-77). A personal token is expected to raise limits.
 
 ## 2. Lichess TV (featured online games)
 

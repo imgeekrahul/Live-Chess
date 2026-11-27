@@ -1,0 +1,97 @@
+{
+  "active": [
+    {
+      "tour": {
+        "id": "E3UBW87f",
+        "name": "London Chess Classic 2026: Challengers",
+        "slug": "london-chess-classic-2026-challengers",
+        "tier": 5
+      },
+      "round": {
+        "id": "e9QH1cVl",
+        "name": "Round 2",
+        "slug": "round-2",
+        "ongoing": true,
+        "startsAt": 1795708800000
+      }
+    },
+    {
+      "tour": {
+        "id": "qfkdt8mn",
+        "name": "FIDE World Chess Championship 2026",
+        "slug": "fide-world-chess-championship-2026",
+        "tier": 5
+      },
+      "round": {
+        "id": "wIwJtPqz",
+        "name": "Game 4",
+        "slug": "game-4",
+        "startsAt": 1795874400000
+      }
+    },
+    {
+      "tour": {
+        "id": "zVXx5cjN",
+        "name": "Campeonato de Espa\u00f1a por Equipos de Club Divisi\u00f3n de Honor",
+        "slug": "campeonato-de-espana-por-equipos-de-club-division-de-honor",
+        "tier": 4
+      },
+      "round": {
+        "id": "N9iUpe7T",
+        "name": "Round 7",
+        "slug": "round-7",
+        "ongoing": true,
+        "startsAt": 1795705200000
+      }
+    },
+    {
+      "tour": {
+        "id": "wYvYFVtt",
+        "name": "FIDE World Junior Chess Championship 2026 | Open",
+        "slug": "fide-world-junior-chess-championship-2026-open",
+        "tier": 4
+      },
+      "round": {
+        "id": "w9QN8ldM",
+        "name": "Round 10",
+        "slug": "round-10",
+        "ongoing": true,
+        "startsAt": 1795720500000
+      }
+    },
+    {
+      "tour": {
+        "id": "dWMJHLju",
+        "name": "2026 US Masters",
+        "slug": "2026-us-masters",
+        "tier": 4
+      },
+      "round": {
+        "id": "viPO4NcD",
+        "name": "Round 2",
+        "slug": "round-2",
+        "ongoing": true,
+        "startsAt": 1795707900000
+      }
+    },
+    {
+      "tour": {
+        "id": "TemMv6c8",
+        "name": "2026 Chinese Chess League Division A | Finals",
+        "slug": "2026-chinese-chess-league-division-a-finals",
+        "tier": 4
+      },
+      "round": {
+        "id": "8E8fYFLJ",
+        "name": "Semifinals | Game 1",
+        "slug": "semifinals-game-1",
+        "startsAt": 1795760100000
+      }
+    }
+  ],
+  "upcoming": [],
+  "past": {
+    "currentPage": 1,
+    "currentPageResults": []
+  }
+}

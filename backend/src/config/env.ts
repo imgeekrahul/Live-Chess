@@ -47,6 +47,13 @@ const EnvSchema = z
           .map((c) => c.trim())
           .filter(Boolean),
       ),
+    LICHESS_BROADCAST_ENABLED: optional(
+      z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1'),
+    ),
+    /** Lichess broadcast tier filter: 3 = all official, 4 = high, 5 = best only. */
+    LICHESS_BROADCAST_MIN_TIER: z.coerce.number().int().min(0).max(5).default(4),
+    /** Rounds streamed at once (one HTTP stream each). */
+    LICHESS_BROADCAST_MAX_ROUNDS: z.coerce.number().int().min(1).max(20).default(2),
     LICHESS_BASE_URL: z.url().default('https://lichess.org'),
     /** Contact URL or address included in the User-Agent Lichess sees (recommended by Lichess). */
     LICHESS_CONTACT: optional(z.string().max(200)),
@@ -65,6 +72,7 @@ const EnvSchema = z
     ...env,
     REPLAY_ENABLED: env.REPLAY_ENABLED ?? env.NODE_ENV !== 'production',
     LICHESS_TV_ENABLED: env.LICHESS_TV_ENABLED ?? env.NODE_ENV !== 'test',
+    LICHESS_BROADCAST_ENABLED: env.LICHESS_BROADCAST_ENABLED ?? env.NODE_ENV !== 'test',
   }));
 
 export type Env = z.infer<typeof EnvSchema>;

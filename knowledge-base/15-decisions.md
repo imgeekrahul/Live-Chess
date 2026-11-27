@@ -2,6 +2,20 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 2 part 1 (Lichess Broadcast source)
+
+The owner hasn't picked Redis/Postgres hosting yet; this chunk needs neither (it uses the existing store), so it went first.
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-73 | Broadcast design | Poll `/api/broadcast/top` every **60 s**; follow ongoing rounds with **tier ≥ 4** (`LICHESS_BROADCAST_MIN_TIER`), best tier first, max **2** (`LICHESS_BROADCAST_MAX_ROUNDS`); one `/api/stream/broadcast/round/{id}.pgn` stream per round, supervised like TV; a round that stops being ongoing is closed and its home slot cleared. | Verified API: the stream replays all games on connect, so no snapshot fetch. |
+| D-74 | Ids | Game `bcast-<chapterId>`, round `bcast-r-<roundId>`, event `bcast-t-<tourId>`; player `fide-<fideId>`, else `name-<slug>`. | Stable across reconnects; FIDE id is the natural player key for Phase 2 normalization. |
+| D-75 | Clocks of games joined mid-think | Fetch the round JSON once per connection; its `thinkTime` back-dates `clocks.updatedAt` (new optional `GameSnapshot.clocksAt`) on the **first** sighting only. Federations also come from the round JSON. | Otherwise a player who has been thinking for 8 minutes would show 8 minutes too much. |
+| D-76 | Request spacing | `LichessClient` spaces the **start** of requests by **500 ms** (all sources share one client). | Burst at boot (~11 requests in 1 s) triggered 429s. |
+| D-77 | Stream cap | `LichessClient` holds at most **8 open streams**; extra streams wait for a slot (abort-safe queue). TV keeps at most **5** game streams (was 8). | Verified: the ~11th concurrent stream gets 429, and each 429 pauses *all* Lichess requests for 60 s. |
+| D-78 | Home order & featured board | Home lists **broadcast boards first**, then TV, then replay. Each followed round features its **lowest-numbered live board** (moves on when that game ends). | Tournaments are the product's core (KB 01). |
+| D-79 | Recommendation | Add a personal **`LICHESS_TOKEN`** (no scopes) to `backend/.env` to get higher limits before following more rounds. | Owner action; never commit it. |
+
 ## 2026-11-27 — Phase 1 part 7 (Redis store)
 
 | # | Topic | Decision | Why |

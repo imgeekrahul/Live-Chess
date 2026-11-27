@@ -33,6 +33,11 @@ export interface GameSnapshot {
   status?: GameStatus;
   /** Explicit current clocks (e.g. Lichess TV `wc`/`bc`); otherwise derived from move clocks. */
   clocks?: { whiteMs?: number; blackMs?: number };
+  /**
+   * When the clock values were true, if earlier than "now" (e.g. a broadcast game joined
+   * while a player has been thinking for minutes). Only used when the clocks change.
+   */
+  clocksAt?: string;
 }
 
 /** Messages published on `live:game:{id}`; `event` is the Socket.IO event name. */
@@ -99,7 +104,10 @@ export function reduceGame(
     diff.kind !== 'none' ||
     prev.clocks.whiteMs !== values.whiteMs ||
     prev.clocks.blackMs !== values.blackMs;
-  const clocks: Clocks = { ...values, updatedAt: clocksChanged ? now : prev.clocks.updatedAt };
+  const clocks: Clocks = {
+    ...values,
+    updatedAt: clocksChanged ? (snap.clocksAt ?? now) : prev.clocks.updatedAt,
+  };
 
   const fen = moves.at(-1)?.fen ?? snap.initialFen;
   const status: GameStatus = snap.status ?? (snap.result === '*' ? 'live' : 'finished');

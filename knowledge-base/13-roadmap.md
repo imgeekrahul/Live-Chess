@@ -10,7 +10,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] Frontend skeleton: Vite + React + Tailwind v4 + React Router, theme (system + toggle), layout/header/footer, placeholder Home/Game/About/404 pages.
 - [x] Shared types: `GameState`, `MoveRecord`, `GameSummary`, `LiveResponse`, socket event payloads + typed event maps (Zod).
 - [x] CI pipeline (GitHub Actions): lint, format check, typecheck, test, build. (Not yet run on GitHub — no remote.)
-- [ ] Collect real fixtures: ~~Lichess TV NDJSON sample~~ (done, `backend/fixtures/lichess/`) + a broadcast round PGN for Phase 2.
+- [x] Collect real fixtures: Lichess TV NDJSON + broadcast top/round/stream samples (`backend/fixtures/lichess/`).
 - ~~docker-compose + Prisma~~ → moved to Phase 2 (D-8, D-9).
 
 ## Phase 1 — One live game end-to-end (weeks 2–3)
@@ -28,7 +28,7 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - **Milestone:** open `/` and `/game/:id` and watch Lichess TV games update live; client recovers after a server restart.
 
 ## Phase 2 — Tournaments (weeks 4–5)
-- [ ] Lichess Broadcast adapter: list broadcasts, snapshot + stream live rounds.
+- [x] Lichess Broadcast adapter: list broadcasts, stream live rounds (top board of each round featured on home; verified live, D-73..D-79).
 - [ ] Decide Redis/Postgres hosting for dev (Homebrew vs Upstash/Neon); add Prisma schema + first migration.
 - [ ] Event/Round/Game persistence in Postgres; player normalization (FIDE id).
 - [ ] REST: `/api/live`, `/api/events`, `/api/events/:id`, `/api/rounds/:id`.

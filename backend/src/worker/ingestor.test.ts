@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pino } from 'pino';
 import { MemoryPubSub, MemoryStore } from '../store/memoryStore.ts';
 import { opera, snapshot } from '../test/fixtures.ts';
-import { Ingestor } from './ingestor.ts';
+import { Ingestor, featuredOrder } from './ingestor.ts';
 
 const moves = opera().moves;
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -81,5 +81,19 @@ describe('Ingestor', () => {
     expect(last.payload.featured[0]?.ply).toBe(3);
     expect((await store.getFeatured())[0]).toMatchObject({ gameId: 'g_1', label: 'Replay' });
     await ingestor.stop();
+  });
+});
+
+describe('featuredOrder', () => {
+  it('puts broadcasts first, then TV, then the rest, stable within groups', () => {
+    const e = (gameId: string) => ({ gameId, label: gameId });
+    const slots = new Map([
+      ['replay:a', e('r1')],
+      ['tv:best', e('t1')],
+      ['broadcast:x', e('b1')],
+      ['tv:blitz', e('t2')],
+      ['broadcast:y', e('b2')],
+    ]);
+    expect(featuredOrder(slots).map((x) => x.gameId)).toEqual(['b1', 'b2', 't1', 't2', 'r1']);
   });
 });

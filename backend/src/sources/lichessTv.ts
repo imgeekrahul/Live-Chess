@@ -49,7 +49,7 @@ export class LichessTvSource implements Source {
   constructor(options: LichessTvOptions) {
     this.#o = {
       pollMs: 15_000,
-      maxTracked: 8,
+      maxTracked: 5, // 4 channels + 1; leaves stream slots for broadcasts (D-77)
       streamStallMs: 3 * 60_000,
       coalesceMs: 100,
       ...options,
