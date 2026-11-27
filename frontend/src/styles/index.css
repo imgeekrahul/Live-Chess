@@ -1,48 +1,90 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
 
 /* Dark mode is driven by html[data-theme], set from system preference or the toggle (D-15). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* Design tokens: KB 16 "Look" (light, as on the design board) + a matching dark set. */
 :root {
-  --bg: #f6f6f3;
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --border: #e2e2dc;
-  --text: #1d1d1b;
-  --muted: #66665f;
-  --accent: #2f6f4f;
-  --live: #d4372c;
-  --board-light: #ebe7da;
-  --board-dark: #8ea58c;
-  --board-last-move: rgb(222 214 98 / 0.55);
-  --board-last-move-ring: rgb(160 150 40 / 0.6);
+  --surface-2: #f9fafb;
+  --border: #e3e6eb;
+  --text: #101418;
+  --muted: #5b6472;
+  --accent: #1f4fd8;
+  --accent-hover: #163ba6;
+  --accent-tint: #eef2fd;
+  --on-accent: #ffffff;
+  --live: #d92d20;
+  --live-text: #b42318;
+  --live-tint: #fdecea;
+  --star: #b54708;
+  --inverse: #101418;
+  --on-inverse: #ffffff;
+  --board-light: #e9edf3;
+  --board-dark: #8fa3bf;
+  --board-last-move: #e3e6a6;
+  --board-last-move-dark: #b9c27a;
+  --board-last-move-ring: rgb(120 120 40 / 0.45);
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #141413;
-  --surface: #1e1e1c;
-  --border: #33332f;
-  --text: #ecece8;
-  --muted: #9c9c94;
-  --accent: #74c294;
-  --live: #ff5d50;
-  --board-light: #d6d3c6;
-  --board-dark: #6f8a6d;
-  --board-last-move: rgb(214 204 80 / 0.5);
-  --board-last-move-ring: rgb(230 220 110 / 0.55);
+  --bg: #0f1216;
+  --surface: #171b21;
+  --surface-2: #1d222a;
+  --border: #2a3038;
+  --text: #e7eaee;
+  --muted: #9aa3af;
+  --accent: #7da2ff;
+  --accent-hover: #a3bdff;
+  --accent-tint: #1e2a4a;
+  --on-accent: #0f1216;
+  --live: #ff6b5e;
+  --live-text: #ff8a7f;
+  --live-tint: #3a1c1a;
+  --star: #f5a524;
+  --inverse: #e7eaee;
+  --on-inverse: #0f1216;
+  --board-light: #c9d2de;
+  --board-dark: #6e83a1;
+  --board-last-move: #d6d98f;
+  --board-last-move-dark: #a3ab62;
+  --board-last-move-ring: rgb(240 240 160 / 0.4);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
   --color-live: var(--live);
+  --color-live-text: var(--live-text);
+  --color-live-tint: var(--live-tint);
+  --color-star: var(--star);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
 }
 
 body {
-  @apply bg-bg text-text antialiased;
+  @apply bg-bg font-sans text-[15px] text-text antialiased;
+}
+
+/* Section eyebrows ("TOURNAMENTS", "LIVE NOW"). */
+@utility eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

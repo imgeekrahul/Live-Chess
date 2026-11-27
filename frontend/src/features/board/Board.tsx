@@ -34,7 +34,7 @@ export function Board({ fen, lastMove, check, orientation, animate }: BoardProps
   }, [fen, lastMove, check]);
 
   return (
-    <div className="aspect-square w-full overflow-hidden rounded-sm select-none">
+    <div className="aspect-square w-full overflow-hidden rounded-lg shadow-sm select-none">
       <Chessboard
         options={{
           id,

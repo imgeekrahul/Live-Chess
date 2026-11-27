@@ -24,7 +24,7 @@ export const MiniBoard = memo(function MiniBoard({
   const squareStyles = useMemo(() => lastMoveStyles(uciSquares(lastMove)), [lastMove]);
   return (
     <div
-      className="pointer-events-none aspect-square w-full overflow-hidden rounded-sm"
+      className="pointer-events-none aspect-square w-full overflow-hidden rounded-md"
       aria-hidden
     >
       <Chessboard

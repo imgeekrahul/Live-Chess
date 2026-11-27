@@ -15,7 +15,7 @@ function IconButton(props: {
       disabled={props.disabled}
       aria-label={props.label}
       title={props.label}
-      className="flex flex-1 items-center justify-center rounded-md border border-border bg-surface py-2 text-text hover:border-accent disabled:opacity-40 disabled:hover:border-border"
+      className="flex min-h-11 flex-1 items-center justify-center rounded-[10px] border border-border bg-surface text-text hover:border-accent disabled:opacity-40 disabled:hover:border-border"
     >
       {props.children}
     </button>
@@ -70,7 +70,7 @@ export function LivePill() {
     <button
       type="button"
       onClick={() => setViewPly(ply)}
-      className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full bg-live px-4 py-1.5 text-sm font-medium whitespace-nowrap text-white shadow-lg hover:brightness-110"
+      className="absolute bottom-3 left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-live px-4 text-sm font-semibold whitespace-nowrap text-white shadow-lg hover:brightness-110"
     >
       <span className="size-2 rounded-full bg-white" aria-hidden />
       Live — jump to latest move

@@ -1,6 +1,5 @@
 import type { Clocks, Color, GameState } from '@chess/shared';
 import { Clock } from './Clock.tsx';
-import { PlayerName } from './PlayerName.tsx';
 
 interface PlayerBarProps {
   game: GameState;
@@ -21,14 +20,20 @@ export function PlayerBar({ game, side, clocks, frozen, turn }: PlayerBarProps) 
           ? '1'
           : '0';
   return (
-    <div className="flex items-center justify-between gap-3 py-2">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         <span
-          className={`size-3 shrink-0 rounded-full border border-border ${side === 'white' ? 'bg-white' : 'bg-neutral-900'}`}
+          className={`size-3.5 shrink-0 rounded-full ${side === 'white' ? 'border border-[#c9ced6] bg-white' : 'bg-[#14171c] dark:border dark:border-muted'}`}
           aria-label={side}
         />
-        <PlayerName player={game[side]} />
-        {score && <span className="font-semibold tabular-nums">{score}</span>}
+        <span className="flex min-w-0 items-baseline gap-2">
+          {game[side].title && <span className="font-bold text-accent">{game[side].title}</span>}
+          <span className="truncate text-[17px] font-semibold">{game[side].name}</span>
+          {game[side].rating !== undefined && (
+            <span className="text-muted tabular-nums">{game[side].rating}</span>
+          )}
+        </span>
+        {score && <span className="font-display text-lg font-bold tabular-nums">{score}</span>}
       </div>
       <Clock
         clocks={clocks}

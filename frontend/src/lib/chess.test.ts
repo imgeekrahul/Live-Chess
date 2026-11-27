@@ -28,3 +28,15 @@ describe('kingSquare', () => {
     expect(kingSquare('8/8/8/8/8/8/8/6Kk w - - 0 1', 'black')).toBe('h1');
   });
 });
+
+describe('board squares', async () => {
+  const { isDarkSquare } = await import('../features/board/boardTheme.ts');
+  it('a1 and h8 are dark, h1 and a8 light', () => {
+    expect([
+      isDarkSquare('a1'),
+      isDarkSquare('h8'),
+      isDarkSquare('h1'),
+      isDarkSquare('a8'),
+    ]).toEqual([true, true, false, false]);
+  });
+});

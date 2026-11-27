@@ -16,7 +16,7 @@ export function SoundToggle() {
       aria-pressed={sound}
       aria-label={`${label} (click to change)`}
       title={label}
-      className="rounded-md p-2 text-muted hover:bg-border/50 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex size-11 items-center justify-center rounded-[10px] border border-border bg-surface text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
     >
       {sound ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
     </button>

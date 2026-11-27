@@ -11,7 +11,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={cycle}
-      className="rounded-md p-2 text-muted hover:bg-border/50 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex size-11 items-center justify-center rounded-[10px] border border-border bg-surface text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
       aria-label={`${LABELS[preference]} (click to change)`}
       title={LABELS[preference]}
     >

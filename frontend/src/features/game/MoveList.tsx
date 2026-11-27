@@ -34,8 +34,8 @@ export function MoveList() {
         type="button"
         onClick={() => setViewPly(m.ply)}
         aria-current={m.ply === viewPly}
-        className={`rounded px-2 py-0.5 text-left font-medium ${
-          m.ply === viewPly ? 'bg-accent text-bg' : 'hover:bg-border/60'
+        className={`rounded-md px-2 py-1.5 text-left font-medium ${
+          m.ply === viewPly ? 'bg-accent text-on-accent' : 'hover:bg-surface-2'
         }`}
       >
         {m.san}
@@ -47,15 +47,15 @@ export function MoveList() {
   return (
     <div
       ref={scroller}
-      className="relative max-h-60 overflow-y-auto rounded-lg border border-border bg-surface p-1 lg:max-h-none lg:flex-1"
+      className="relative max-h-[460px] overflow-y-auto rounded-[14px] border border-border bg-surface p-2"
     >
       {rows.length === 0 ? (
         <p className="p-3 text-sm text-muted">No moves yet.</p>
       ) : (
-        <ol className="grid grid-cols-[2.5rem_1fr_1fr] gap-y-0.5 text-sm">
+        <ol className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)] gap-y-0.5 text-sm">
           {rows.map((r) => (
             <li key={r.number} className="contents">
-              <span className="py-0.5 pr-2 text-right text-muted tabular-nums">{r.number}.</span>
+              <span className="px-2 py-1.5 text-right text-muted tabular-nums">{r.number}.</span>
               {cell(r.white)}
               {cell(r.black)}
             </li>

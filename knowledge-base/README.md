@@ -47,7 +47,8 @@ A **Node.js ingestion service** subscribes to live game feeds (primarily the fre
 - **Phase 2 part 1 done** (2026-11-27): Lichess Broadcast source — follows the 2 best ongoing rounds, top board of each on the home page; request spacing + stream cap after hitting real Lichess limits. 169 tests passing.
 - **Phase 2 part 2 done** (2026-11-27): live round page — every board of a broadcast round, batched `round:board` updates, links from home and game pages. 181 tests passing.
 - **Design approved + revamp chunk 1 done** (2026-11-27): design spec in [16](16-design.md); backend API for matches, standings and the admin area (D-84..D-93). 205 tests passing.
-- Next: revamp chunk 2 (viewer frontend), then chunk 3 (admin UI); Vercel deployment after that (hosting choice still open).
+- **Revamp chunk 2 done** (2026-11-27): viewer frontend in the new design — matches list, match boards with round tabs, board page with player cards + standings; light/dark, phone width (D-94..D-96). 210 tests passing.
+- Next: revamp chunk 3 (admin UI); Vercel deployment after that (hosting choice still open).
 
 ## Design principles
 
