@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/**', '**/coverage/**', 'knowledge-base/**']),
+  globalIgnores(['**/dist/**', '**/coverage/**', 'knowledge-base/**', '.vercel/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

@@ -6,27 +6,63 @@
       "framework": "vite",
       "buildCommand": "pnpm run build",
       "outputDirectory": "dist",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "api": {
       "root": "backend",
-      "buildCommand": "pnpm --filter @chess/shared build && pnpm run build",
-      "entrypoint": "dist/vercel.js"
+      "buildCommand": "pnpm --filter @chess/shared build && pnpm run build:vercel",
+      "entrypoint": "dist/vercel.mjs"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "api" } },
-    { "source": "/socket.io/(.*)", "destination": { "service": "api" } },
-    { "source": "/health", "destination": { "service": "api" } },
-    { "source": "/ready", "destination": { "service": "api" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/socket.io/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/health",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/ready",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ],
   "daemons": {
     "worker": {
       "root": ".",
       "entrypoint": "Dockerfile.worker",
-      "instances": { "iad1": 1 },
-      "resources": { "requests": { "memory": "1Gi" } },
+      "instances": {
+        "iad1": 1
+      },
+      "resources": {
+        "requests": {
+          "memory": "1Gi"
+        }
+      },
       "terminationGracePeriodSeconds": 30
     }
   }

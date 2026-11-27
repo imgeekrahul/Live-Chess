@@ -2,7 +2,8 @@
 # Build context: the repo root (needs shared/ and backend/).
 FROM node:26-slim AS build
 WORKDIR /app
-RUN corepack enable
+# Node 25+ no longer bundles corepack; install the pinned pnpm directly.
+RUN npm install -g pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY shared/package.json shared/
 COPY backend/package.json backend/
@@ -14,6 +15,9 @@ RUN pnpm --filter @chess/shared build && pnpm --filter @chess/backend build \
  && pnpm --filter @chess/backend deploy --legacy --prod /out
 
 FROM node:26-slim
+# Slim images have no CA bundle: needed for HTTPS to Lichess and TLS to Redis (rediss://).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production ROLE=worker
 COPY --from=build /out .

@@ -23,7 +23,13 @@ const EnvSchema = z
           .filter(Boolean),
       )
       .pipe(z.array(z.url()).min(1)),
-    REDIS_URL: optional(z.url({ protocol: /^rediss?$/ })),
+    REDIS_URL: optional(
+      z.url({
+        protocol: /^rediss?$/,
+        error:
+          'must look like redis://user:password@host:port (or rediss:// for TLS); the value itself is not shown',
+      }),
+    ),
     /** Optional key/channel prefix, e.g. `liveboard:`, when sharing a Redis with other apps. */
     REDIS_PREFIX: z
       .string()
