@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { START_FEN, type GameState } from '@chess/shared';
+import { START_FEN, type GameState, type RoundInfo } from '@chess/shared';
 import type { GameSnapshot } from '../domain/gameState.ts';
 import { parsePgn } from '../domain/pgn.ts';
 
@@ -39,5 +39,21 @@ export function emptyGame(id = 'g_1'): GameState {
     result: '*',
     ply: 0,
     updatedAt: at,
+  };
+}
+
+export function round(
+  boards: { board: number; gameId: string }[] = [],
+  overrides: Partial<RoundInfo> = {},
+): RoundInfo {
+  return {
+    id: 'r_1',
+    eventId: 'e_1',
+    eventName: 'Test Open',
+    name: 'Round 1',
+    status: 'live',
+    boards,
+    updatedAt: '2026-11-27T12:00:00.000Z',
+    ...overrides,
   };
 }

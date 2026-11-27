@@ -2,6 +2,17 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-27 — Phase 2 part 2 (live round page)
+
+Hosting for Redis/Postgres is still undecided, so this milestone ("every board of a round live", KB 13) is built on the hot store only.
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-80 | Round storage | `RoundInfo` (id, eventId, eventName, name, status, sourceUrl, `boards[{board, gameId}]`, updatedAt) stored as **one JSON value** `round:{id}`; finished rounds expire after 24 h. `Store.getGames(ids)` reads a whole round in one `MGET`. Sources call `sink.setRound()` when a new board appears and when a round ends. | Simpler than a sorted set + separate meta key; Postgres will hold history later. |
+| D-81 | Round updates | Ingestor collects changed games per round and publishes **one `round:board` per round every 500 ms** with their latest `GameSummary` (incl. board number). Socket `round:subscribe` joins `round:{id}` (404-style ack if unknown). | KB 10 batching: a 50-board round would otherwise emit dozens of messages per second. |
+| D-82 | `GameSummary` | Gains optional **`roundId`** and **`board`**, so home cards can link "All boards of this round →" and round grids show "Board N". | One summary type for every grid. |
+| D-83 | Round page | `/round/:roundId`: event name, round name, status, "N boards · N live · N finished", link to the Lichess broadcast, grid of live mini boards labelled by board, skeletons, 404 state. The game page links back to its round. | KB 09 Event/Round page, without standings (need Postgres + all rounds). |
+
 ## 2026-11-27 — Phase 2 part 1 (Lichess Broadcast source)
 
 The owner hasn't picked Redis/Postgres hosting yet; this chunk needs neither (it uses the existing store), so it went first.

@@ -1,10 +1,11 @@
-import type { GameState, GameSummary } from '@chess/shared';
+import type { GameState, GameSummary, RoundInfo } from '@chess/shared';
 import type { Redis } from 'ioredis';
 import type { MessageHandler, PubSub, Store } from './types.ts';
 
 /** Redis keys (KB 08 "Redis keys"). An optional prefix lets several apps/tests share one Redis. */
 export const redisKeys = (prefix = '') => ({
   game: (id: string) => `${prefix}game:${id}:state`,
+  round: (id: string) => `${prefix}round:${id}`,
   featured: `${prefix}featured`,
   leader: `${prefix}worker:leader`,
 });
@@ -36,6 +37,24 @@ export class RedisStore implements Store {
 
   async deleteGame(id: string): Promise<void> {
     await this.#redis.del(this.#keys.game(id));
+  }
+
+  async getGames(ids: readonly string[]): Promise<(GameState | null)[]> {
+    if (ids.length === 0) return [];
+    const raws = await this.#redis.mget(ids.map((id) => this.#keys.game(id)));
+    return raws.map((raw) => (raw ? (JSON.parse(raw) as GameState) : null));
+  }
+
+  async getRound(id: string): Promise<RoundInfo | null> {
+    const raw = await this.#redis.get(this.#keys.round(id));
+    return raw ? (JSON.parse(raw) as RoundInfo) : null;
+  }
+
+  async setRound(round: RoundInfo, options: { ttlMs?: number } = {}): Promise<void> {
+    const key = this.#keys.round(round.id);
+    const json = JSON.stringify(round);
+    if (options.ttlMs !== undefined) await this.#redis.set(key, json, 'PX', options.ttlMs);
+    else await this.#redis.set(key, json);
   }
 
   async getFeatured(): Promise<GameSummary[]> {

@@ -1,4 +1,9 @@
-import { GameStateSchema, type HomeUpdateEvent } from '@chess/shared';
+import {
+  GameStateSchema,
+  type HomeUpdateEvent,
+  type RoundBoardEvent,
+  type RoundInfo,
+} from '@chess/shared';
 import type { Logger } from '../config/logger.ts';
 import { reduceGame, toSummary, type GameSnapshot } from '../domain/gameState.ts';
 import type { PubSub, Store } from '../store/index.ts';
@@ -7,7 +12,14 @@ import type { FeaturedEntry, SourceSink } from '../sources/types.ts';
 export const channels = {
   game: (id: string) => `live:game:${id}`,
   home: 'live:home',
+  round: (id: string) => `live:round:${id}`,
 } as const;
+
+/** Message on `live:round:{id}`. */
+export interface RoundBusMessage {
+  event: 'round:board';
+  payload: RoundBoardEvent;
+}
 
 /** Message on `live:home`. */
 export interface HomeBusMessage {
@@ -24,6 +36,8 @@ export interface IngestorOptions {
   homeThrottleMs?: number;
   /** Keep finished games this long (KB 08: 24 h). */
   finishedTtlMs?: number;
+  /** Batch window for `round:board` (KB 10: grids get batched updates). */
+  roundBatchMs?: number;
 }
 
 /**
@@ -48,12 +62,18 @@ export class Ingestor implements SourceSink {
   #homeTimer: NodeJS.Timeout | undefined;
   #homeDirty = false;
   #stopped = false;
+  /** roundId → (gameId → board), from setRound; used to label summaries with board numbers. */
+  readonly #roundBoards = new Map<string, Map<string, number>>();
+  /** roundId → games changed since the last round:board flush. */
+  readonly #roundDirty = new Map<string, Set<string>>();
+  readonly #roundTimers = new Map<string, NodeJS.Timeout>();
 
   constructor(options: IngestorOptions) {
     this.#o = {
       now: () => new Date(),
       homeThrottleMs: 1000,
       finishedTtlMs: 24 * 60 * 60 * 1000,
+      roundBatchMs: 500,
       ...options,
     };
   }
@@ -78,6 +98,14 @@ export class Ingestor implements SourceSink {
     this.#scheduleHome();
   }
 
+  async setRound(round: RoundInfo): Promise<void> {
+    this.#roundBoards.set(round.id, new Map(round.boards.map((b) => [b.gameId, b.board])));
+    await this.#o.store.setRound(
+      round,
+      round.status === 'finished' ? { ttlMs: this.#o.finishedTtlMs } : undefined,
+    );
+  }
+
   /** Wait for queued snapshots; used on shutdown and in tests. */
   async drain(): Promise<void> {
     await Promise.all(this.#queues.values());
@@ -86,6 +114,8 @@ export class Ingestor implements SourceSink {
   async stop(): Promise<void> {
     this.#stopped = true;
     clearTimeout(this.#homeTimer);
+    for (const t of this.#roundTimers.values()) clearTimeout(t);
+    this.#roundTimers.clear();
     await this.drain();
   }
 
@@ -107,11 +137,53 @@ export class Ingestor implements SourceSink {
     );
     for (const e of events) await pubsub.publish(channels.game(state.id), e);
     if (this.#isFeatured(state.id)) this.#scheduleHome();
+    if (state.roundId) this.#scheduleRound(state.roundId, state.id);
+  }
+
+  /** Trailing batch per round: one `round:board` with every board that changed in the window. */
+  #scheduleRound(roundId: string, gameId: string): void {
+    if (this.#stopped) return;
+    let dirty = this.#roundDirty.get(roundId);
+    if (!dirty) this.#roundDirty.set(roundId, (dirty = new Set()));
+    dirty.add(gameId);
+    if (this.#roundTimers.has(roundId)) return;
+    this.#roundTimers.set(
+      roundId,
+      setTimeout(() => {
+        this.#roundTimers.delete(roundId);
+        void this.#flushRound(roundId);
+      }, this.#o.roundBatchMs),
+    );
+  }
+
+  async #flushRound(roundId: string): Promise<void> {
+    const ids = [...(this.#roundDirty.get(roundId) ?? [])];
+    this.#roundDirty.delete(roundId);
+    if (ids.length === 0) return;
+    const { store, pubsub, logger } = this.#o;
+    try {
+      const boards = this.#roundBoards.get(roundId);
+      const states = await store.getGames(ids);
+      const summaries = states
+        .filter((s) => s !== null)
+        .map((s) => toSummary(s, undefined, boards?.get(s.id)));
+      const msg: RoundBusMessage = {
+        event: 'round:board',
+        payload: { roundId, boards: summaries },
+      };
+      await pubsub.publish(channels.round(roundId), msg);
+    } catch (err) {
+      logger.error({ err, roundId }, 'failed to publish round update');
+    }
   }
 
   #isFeatured(gameId: string): boolean {
     for (const e of this.#featured.values()) if (e.gameId === gameId) return true;
     return false;
+  }
+
+  #boardOf(state: { id: string; roundId?: string | undefined }): number | undefined {
+    return state.roundId ? this.#roundBoards.get(state.roundId)?.get(state.id) : undefined;
   }
 
   /** Leading-edge throttle with a trailing update so the last change is never lost. */
@@ -140,7 +212,7 @@ export class Ingestor implements SourceSink {
         if (seen.has(gameId)) continue; // same game in two slots: keep the first
         seen.add(gameId);
         const state = await store.getGame(gameId);
-        if (state) featured.push(toSummary(state, label));
+        if (state) featured.push(toSummary(state, label, this.#boardOf(state)));
       }
       await store.setFeatured(featured);
       const msg: HomeBusMessage = { event: 'home:update', payload: { featured } };

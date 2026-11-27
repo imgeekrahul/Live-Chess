@@ -39,6 +39,7 @@ function sink() {
   const s: SourceSink = {
     ingest: async (snap) => void snaps.push(snap),
     setFeatured: (slot, entry) => void featured.set(slot, entry),
+    setRound: async () => {},
   };
   return { s, snaps, featured };
 }

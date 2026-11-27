@@ -5,7 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerToClientEvents } from '@chess/shared';
 import { buildServer, type App } from '../http/server.ts';
 import { MemoryPubSub, MemoryStore } from '../../store/memoryStore.ts';
-import { emptyGame } from '../../test/fixtures.ts';
+import { emptyGame, round } from '../../test/fixtures.ts';
 import { roomForChannel } from './liveSocket.ts';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -92,9 +92,26 @@ describe('roomForChannel', () => {
   it.each([
     ['live:home', 'home'],
     ['live:game:abc', 'game:abc'],
-    ['live:round:r1', null],
+    ['live:round:r1', 'round:r1'],
+    ['live:events', null],
     ['other', null],
   ])('%s → %s', (channel, room) => {
     expect(roomForChannel(channel)).toBe(room);
+  });
+
+  it('round:subscribe joins the round room and receives round:board', async () => {
+    expect(await client.emitWithAck('round:subscribe', { roundId: 'r_1' })).toEqual({
+      ok: false,
+      error: 'ROUND_NOT_FOUND',
+    });
+    await store.setRound(round());
+    expect(await client.emitWithAck('round:subscribe', { roundId: 'r_1' })).toEqual({ ok: true });
+    const received = new Promise((resolve) => client.on('round:board', resolve));
+    await pubsub.publish('live:round:r_1', {
+      event: 'round:board',
+      payload: { roundId: 'r_1', boards: [] },
+    });
+    expect(await received).toEqual({ roundId: 'r_1', boards: [] });
+    expect(roomForChannel('live:round:r_1')).toBe('round:r_1');
   });
 });

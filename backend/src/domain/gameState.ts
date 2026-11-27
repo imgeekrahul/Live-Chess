@@ -194,7 +194,7 @@ function isSameGame(
 }
 
 /** Compact form for mini boards (home grid). */
-export function toSummary(state: GameState, label?: string): GameSummary {
+export function toSummary(state: GameState, label?: string, board?: number): GameSummary {
   const lastMove = state.moves.at(-1)?.uci;
   return withoutUndefined({
     gameId: state.id,
@@ -207,5 +207,7 @@ export function toSummary(state: GameState, label?: string): GameSummary {
     result: state.result,
     ply: state.ply,
     label,
+    roundId: state.roundId,
+    board,
   });
 }

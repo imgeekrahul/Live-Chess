@@ -1,8 +1,11 @@
+import type { RoundInfo } from '@chess/shared';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Logger } from '../config/logger.ts';
 import type { BroadcastTop, LichessClient } from './lichessClient.ts';
 import {
+  broadcastEventId,
   broadcastGameId,
+  broadcastRoundId,
   broadcastSnapshot,
   type BroadcastContext,
 } from './lichessBroadcastGame.ts';
@@ -24,8 +27,11 @@ export interface LichessBroadcastOptions {
 export interface TrackedRound {
   roundId: string;
   tourId: string;
+  tourName: string;
+  roundName: string;
   label: string;
   tier: number;
+  url?: string;
 }
 
 /** Ongoing rounds worth following, best tier first (pure; exported for tests). */
@@ -35,8 +41,11 @@ export function selectRounds(top: BroadcastTop, minTier: number, max: number): T
     .map((a) => ({
       roundId: a.round.id,
       tourId: a.tour.id,
+      tourName: a.tour.name,
+      roundName: a.round.name,
       label: `${a.tour.name} · ${a.round.name}`,
       tier: a.tour.tier ?? 0,
+      ...(a.round.url && { url: a.round.url }),
     }))
     .sort((a, b) => b.tier - a.tier) // stable: keeps Lichess's order within a tier
     .slice(0, max);
@@ -46,6 +55,29 @@ interface Follower {
   round: TrackedRound;
   ctrl: AbortController;
   done: Promise<void>;
+  /** board → { gameId, live }; survives reconnects so the round page keeps its boards. */
+  boards: Map<number, { gameId: string; live: boolean }>;
+}
+
+/** Round info for the store from what we have seen so far (pure; exported for tests). */
+export function roundInfo(
+  round: TrackedRound,
+  boards: Map<number, { gameId: string }>,
+  status: RoundInfo['status'],
+  now = new Date(),
+): RoundInfo {
+  return {
+    id: broadcastRoundId(round.roundId),
+    eventId: broadcastEventId(round.tourId),
+    eventName: round.tourName,
+    name: round.roundName,
+    status,
+    ...(round.url && { sourceUrl: round.url }),
+    boards: [...boards.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([board, { gameId }]) => ({ board, gameId })),
+    updatedAt: now.toISOString(),
+  };
 }
 
 /**
@@ -107,6 +139,7 @@ export class LichessBroadcastSource implements Source {
         this.#o.logger.info({ roundId: id }, 'round no longer ongoing; stopping stream');
         f.ctrl.abort();
         sink.setFeatured(`broadcast:${id}`, null);
+        await sink.setRound(roundInfo(f.round, f.boards, 'finished'));
       }
     }
     for (const round of wanted) if (!this.#rounds.has(round.roundId)) this.#follow(round, sink);
@@ -116,13 +149,19 @@ export class LichessBroadcastSource implements Source {
     const ctrl = new AbortController();
     const signal = AbortSignal.any([this.#ctrl.signal, ctrl.signal]);
     const logger = this.#o.logger.child({ roundId: round.roundId });
+    const boards = new Map<number, { gameId: string; live: boolean }>();
     const follower: Follower = {
       round,
       ctrl,
-      done: supervise(`round:${round.roundId}`, (s) => this.#stream(round, sink, s, logger), {
-        signal,
-        logger,
-      }).finally(() => {
+      boards,
+      done: supervise(
+        `round:${round.roundId}`,
+        (s) => this.#stream(round, boards, sink, s, logger),
+        {
+          signal,
+          logger,
+        },
+      ).finally(() => {
         if (this.#rounds.get(round.roundId) === follower) this.#rounds.delete(round.roundId);
       }),
     };
@@ -132,6 +171,7 @@ export class LichessBroadcastSource implements Source {
 
   async #stream(
     round: TrackedRound,
+    boards: Follower['boards'],
     sink: SourceSink,
     signal: AbortSignal,
     logger: Logger,
@@ -155,8 +195,6 @@ export class LichessBroadcastSource implements Source {
       logger.warn({ err }, 'round info unavailable; clocks start from now');
     }
 
-    /** board → { gameId, live } for picking the featured board. */
-    const boards = new Map<number, { gameId: string; live: boolean }>();
     let featured: string | undefined;
     let order = 0;
 
@@ -179,11 +217,11 @@ export class LichessBroadcastSource implements Source {
       if (extra) delete extra.thinkTimeSec;
       await sink.ingest(game.snapshot);
 
-      const board = game.board ?? 1000 + order++;
-      boards.set(board, {
-        gameId: broadcastGameId(game.chapterId),
-        live: game.snapshot.result === '*',
-      });
+      const gameId = broadcastGameId(game.chapterId);
+      const known = [...boards.entries()].find(([, b]) => b.gameId === gameId)?.[0];
+      const board = known ?? game.board ?? 1000 + order++;
+      boards.set(board, { gameId, live: game.snapshot.result === '*' });
+      if (known === undefined) await sink.setRound(roundInfo(round, boards, 'live'));
       const pick =
         [...boards.entries()].sort(([a], [b]) => a - b).find(([, b]) => b.live) ??
         [...boards.entries()].sort(([a], [b]) => a - b)[0];

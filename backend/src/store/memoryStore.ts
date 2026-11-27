@@ -1,9 +1,9 @@
-import type { GameState, GameSummary } from '@chess/shared';
+import type { GameState, GameSummary, RoundInfo } from '@chess/shared';
 import { matchesPattern } from './pattern.ts';
 import type { MessageHandler, PubSub, Store } from './types.ts';
 
-interface Entry {
-  state: GameState;
+interface Entry<T> {
+  value: T;
   expiresAt?: number;
 }
 
@@ -12,7 +12,8 @@ interface Entry {
  * the same no-shared-references semantics they would get from Redis JSON.
  */
 export class MemoryStore implements Store {
-  readonly #games = new Map<string, Entry>();
+  readonly #games = new Map<string, Entry<GameState>>();
+  readonly #rounds = new Map<string, Entry<RoundInfo>>();
   #featured: GameSummary[] = [];
   readonly #now: () => number;
 
@@ -20,24 +21,44 @@ export class MemoryStore implements Store {
     this.#now = now;
   }
 
-  async getGame(id: string): Promise<GameState | null> {
-    const entry = this.#games.get(id);
+  #get<T>(map: Map<string, Entry<T>>, id: string): T | null {
+    const entry = map.get(id);
     if (!entry) return null;
     if (entry.expiresAt !== undefined && entry.expiresAt <= this.#now()) {
-      this.#games.delete(id);
+      map.delete(id);
       return null;
     }
-    return structuredClone(entry.state);
+    return structuredClone(entry.value);
+  }
+
+  #set<T>(map: Map<string, Entry<T>>, id: string, value: T, ttlMs?: number): void {
+    const entry: Entry<T> = { value: structuredClone(value) };
+    if (ttlMs !== undefined) entry.expiresAt = this.#now() + ttlMs;
+    map.set(id, entry);
+  }
+
+  async getGame(id: string): Promise<GameState | null> {
+    return this.#get(this.#games, id);
+  }
+
+  async getGames(ids: readonly string[]): Promise<(GameState | null)[]> {
+    return ids.map((id) => this.#get(this.#games, id));
   }
 
   async setGame(state: GameState, options: { ttlMs?: number } = {}): Promise<void> {
-    const entry: Entry = { state: structuredClone(state) };
-    if (options.ttlMs !== undefined) entry.expiresAt = this.#now() + options.ttlMs;
-    this.#games.set(state.id, entry);
+    this.#set(this.#games, state.id, state, options.ttlMs);
   }
 
   async deleteGame(id: string): Promise<void> {
     this.#games.delete(id);
+  }
+
+  async getRound(id: string): Promise<RoundInfo | null> {
+    return this.#get(this.#rounds, id);
+  }
+
+  async setRound(round: RoundInfo, options: { ttlMs?: number } = {}): Promise<void> {
+    this.#set(this.#rounds, round.id, round, options.ttlMs);
   }
 
   async getFeatured(): Promise<GameSummary[]> {
@@ -54,6 +75,7 @@ export class MemoryStore implements Store {
 
   async close(): Promise<void> {
     this.#games.clear();
+    this.#rounds.clear();
     this.#featured = [];
   }
 }

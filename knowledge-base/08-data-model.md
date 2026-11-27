@@ -134,7 +134,7 @@ Notes:
 | Key | Type | TTL | Content |
 |-----|------|-----|---------|
 | `game:{id}:state` | String (JSON) | 24 h after finish | Full `GameState` |
-| `round:{id}:games` | Sorted set (score = board no.) | 24 h after finish | Game ids in the round |
+| `round:{id}` | String (JSON `RoundInfo`) | 24 h after finish | **As built (D-80):** round name, event name, status, source URL, ordered `boards: [{board, gameId}]` (replaces the planned `round:{id}:games` sorted set) |
 | `live:games` | Set | – | Ids of all currently live games |
 | `featured` | String (JSON) | – | Current featured games list |
 | `cache:http:{path}` | String | 5–60 s | Cached REST responses |

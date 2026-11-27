@@ -63,6 +63,34 @@ describe('RedisStore', () => {
   });
 });
 
+describe('RedisStore rounds and batch reads', () => {
+  it('uses MGET for several games and stores rounds under round:{id}', async () => {
+    const redis = client();
+    const store = new RedisStore(redis, 'lb:');
+    await store.setGame(game('a'));
+    await store.setGame(game('b'));
+    expect((await store.getGames(['b', 'x', 'a'])).map((g) => g?.id ?? null)).toEqual([
+      'b',
+      null,
+      'a',
+    ]);
+    expect(await store.getGames([])).toEqual([]);
+    const r = {
+      id: 'r',
+      eventId: 'e',
+      eventName: 'E',
+      name: 'R1',
+      status: 'live' as const,
+      boards: [],
+      updatedAt: at,
+    };
+    await store.setRound(r, { ttlMs: 60_000 });
+    expect(await store.getRound('r')).toEqual(r);
+    expect(await redis.pttl('lb:round:r')).toBeGreaterThan(59_000);
+    expect(await store.getRound('nope')).toBeNull();
+  });
+});
+
 describe('RedisPubSub', () => {
   let buses: RedisPubSub[] = [];
   const bus = (prefix = '', onError?: (e: unknown) => void) => {

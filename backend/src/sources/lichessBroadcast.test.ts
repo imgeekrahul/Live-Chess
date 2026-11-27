@@ -3,10 +3,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
 import type { GameSnapshot } from '../domain/gameState.ts';
-import { LichessBroadcastSource, selectRounds } from './lichessBroadcast.ts';
+import { LichessBroadcastSource, roundInfo, selectRounds } from './lichessBroadcast.ts';
 import { BroadcastRoundSchema, BroadcastTopSchema, type LichessClient } from './lichessClient.ts';
 import { PgnGameSplitter } from './pgnStream.ts';
 import type { FeaturedEntry, SourceSink } from './types.ts';
+import type { RoundInfo } from '@chess/shared';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`../../fixtures/lichess/${name}`, import.meta.url), 'utf8');
@@ -47,11 +48,13 @@ function fakeClient(streamGames: string[]) {
 function recordingSink() {
   const ingested: GameSnapshot[] = [];
   const featured = new Map<string, FeaturedEntry | null>();
+  const rounds: RoundInfo[] = [];
   const sink: SourceSink = {
     ingest: async (s) => void ingested.push(s),
     setFeatured: (slot, e) => void featured.set(slot, e),
+    setRound: async (r) => void rounds.push(r),
   };
-  return { sink, ingested, featured };
+  return { sink, ingested, featured, rounds };
 }
 
 describe('LichessBroadcastSource', () => {
@@ -61,12 +64,22 @@ describe('LichessBroadcastSource', () => {
       .replace('[Result "*"]', '[Result "0-1"]')
       .replace(/\*$/, '0-1');
     const { client } = fakeClient([...games, board1Finished]);
-    const { sink, ingested, featured } = recordingSink();
+    const { sink, ingested, featured, rounds } = recordingSink();
     const src = new LichessBroadcastSource({ client, logger, minTier: 5, pollMs: 60_000 });
     await src.start(sink);
     await sleep(50);
 
     expect(src.roundIds).toEqual(['e9QH1cVl']);
+    // One setRound per newly seen board; the last lists all 5 in board order.
+    expect(rounds).toHaveLength(5);
+    expect(rounds.at(-1)).toMatchObject({
+      id: 'bcast-r-e9QH1cVl',
+      eventId: 'bcast-t-E3UBW87f',
+      eventName: 'London Chess Classic 2026: Challengers',
+      name: 'Round 2',
+      status: 'live',
+    });
+    expect(rounds.at(-1)!.boards.map((b) => b.board)).toEqual([1, 2, 3, 4, 5]);
     expect(ingested).toHaveLength(8);
     expect(new Set(ingested.map((s) => s.id)).size).toBe(5);
     // Think time from the round JSON was applied to the first sighting only.
@@ -82,7 +95,7 @@ describe('LichessBroadcastSource', () => {
 
   it('stops a round and clears its slot once it is no longer ongoing', async () => {
     const { client, setTop } = fakeClient(games);
-    const { sink, featured } = recordingSink();
+    const { sink, featured, rounds } = recordingSink();
     const src = new LichessBroadcastSource({ client, logger, minTier: 5, pollMs: 60_000 });
     await src.start(sink);
     await sleep(50);
@@ -95,7 +108,44 @@ describe('LichessBroadcastSource', () => {
     await src.pollOnce(sink);
     await sleep(20);
     expect(featured.get('broadcast:e9QH1cVl')).toBeNull();
+    expect(rounds.at(-1)).toMatchObject({ status: 'finished' });
+    expect(rounds.at(-1)!.boards).toHaveLength(5);
     expect(src.roundIds).toEqual([]);
     await src.stop();
+  });
+});
+
+describe('roundInfo', () => {
+  it('sorts boards and carries the source link', () => {
+    const r = roundInfo(
+      {
+        roundId: 'R',
+        tourId: 'T',
+        tourName: 'Open',
+        roundName: 'Round 3',
+        label: 'x',
+        tier: 4,
+        url: 'https://lichess.org/broadcast/a/b/R',
+      },
+      new Map([
+        [2, { gameId: 'g2' }],
+        [1, { gameId: 'g1' }],
+      ]),
+      'live',
+      new Date('2026-11-27T12:00:00Z'),
+    );
+    expect(r).toEqual({
+      id: 'bcast-r-R',
+      eventId: 'bcast-t-T',
+      eventName: 'Open',
+      name: 'Round 3',
+      status: 'live',
+      sourceUrl: 'https://lichess.org/broadcast/a/b/R',
+      boards: [
+        { board: 1, gameId: 'g1' },
+        { board: 2, gameId: 'g2' },
+      ],
+      updatedAt: '2026-11-27T12:00:00.000Z',
+    });
   });
 });

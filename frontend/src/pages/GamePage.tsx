@@ -97,7 +97,16 @@ export function GamePage() {
 
       <aside className="flex min-w-0 flex-col gap-3 lg:h-[min(calc(100dvh-10rem),48rem)]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">{SOURCE_LABEL[game.source]}</span>
+          {game.roundId ? (
+            <Link
+              to={`/round/${encodeURIComponent(game.roundId)}`}
+              className="text-sm text-accent hover:underline"
+            >
+              ← All boards of this round
+            </Link>
+          ) : (
+            <span className="text-sm text-muted">{SOURCE_LABEL[game.source]}</span>
+          )}
           <StatusBadge status={game.status} result={game.result} />
         </div>
         <h1 className="text-lg leading-tight font-semibold">

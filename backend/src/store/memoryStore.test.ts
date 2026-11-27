@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { START_FEN, type GameState } from '@chess/shared';
+import { START_FEN, type GameState, type RoundInfo } from '@chess/shared';
 import { MemoryPubSub, MemoryStore } from './memoryStore.ts';
 import { matchesPattern } from './pattern.ts';
 
@@ -51,6 +51,33 @@ describe('MemoryStore', () => {
     expect(await store.getGame('g_1')).not.toBeNull();
     now = 1_500;
     expect(await store.getGame('g_1')).toBeNull();
+  });
+});
+
+describe('MemoryStore rounds and batch reads', () => {
+  it('stores rounds with TTL and reads several games in order', async () => {
+    let now = 0;
+    const store = new MemoryStore(() => now);
+    await store.setGame(game('a'));
+    await store.setGame(game('b'));
+    expect((await store.getGames(['b', 'x', 'a'])).map((g) => g?.id ?? null)).toEqual([
+      'b',
+      null,
+      'a',
+    ]);
+    const r: RoundInfo = {
+      id: 'r',
+      eventId: 'e',
+      eventName: 'E',
+      name: 'R1',
+      status: 'finished',
+      boards: [{ board: 1, gameId: 'a' }],
+      updatedAt: at,
+    };
+    await store.setRound(r, { ttlMs: 10 });
+    expect(await store.getRound('r')).toEqual(r);
+    now = 10;
+    expect(await store.getRound('r')).toBeNull();
   });
 });
 

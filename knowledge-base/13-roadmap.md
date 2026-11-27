@@ -31,9 +31,9 @@ Each phase ends with something usable. Durations assume 1–2 developers.
 - [x] Lichess Broadcast adapter: list broadcasts, stream live rounds (top board of each round featured on home; verified live, D-73..D-79).
 - [ ] Decide Redis/Postgres hosting for dev (Homebrew vs Upstash/Neon); add Prisma schema + first migration.
 - [ ] Event/Round/Game persistence in Postgres; player normalization (FIDE id).
-- [ ] REST: `/api/live`, `/api/events`, `/api/events/:id`, `/api/rounds/:id`.
-- [ ] `round:subscribe` with batched `round:board` updates.
-- [ ] Pages: Home (live now), Events list, Event/Round with boards grid, standings.
+- [ ] REST: `/api/live` ✅, `/api/rounds/:id` ✅ (hot store, D-80); `/api/events`, `/api/events/:id` (need Postgres).
+- [x] `round:subscribe` with batched `round:board` updates (D-81).
+- [ ] Pages: Home (live now) ✅, **Round boards grid ✅ (D-83)**; Events list, Event page, standings (need Postgres).
 - [ ] Finished-game replay and PGN download.
 - **Milestone:** during a real broadcast, the site shows every board of the round live.
 

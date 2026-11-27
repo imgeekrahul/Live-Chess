@@ -8,7 +8,14 @@ import { PlayerName } from '../game/PlayerName.tsx';
 import { StatusBadge } from '../game/StatusBadge.tsx';
 
 /** Home-grid card: label + status, black on top, board, white below; opens the game page. */
-export const GameCard = memo(function GameCard({ game }: { game: GameSummary }) {
+export const GameCard = memo(function GameCard({
+  game,
+  label = game.label,
+}: {
+  game: GameSummary;
+  /** Overrides the summary's label (e.g. "Board 4" on a round page). */
+  label?: string;
+}) {
   const turn = turnFromFen(game.fen);
   const bar = (side: 'white' | 'black') => (
     <div className="flex items-center justify-between gap-2 py-1.5">
@@ -20,10 +27,10 @@ export const GameCard = memo(function GameCard({ game }: { game: GameSummary }) 
     <Link
       to={`/game/${encodeURIComponent(game.gameId)}`}
       className="block rounded-lg border border-border bg-surface p-3 transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
-      aria-label={`${game.white.name} vs ${game.black.name}${game.label ? `, ${game.label}` : ''}`}
+      aria-label={`${game.white.name} vs ${game.black.name}${label ? `, ${label}` : ''}`}
     >
       <div className="flex items-center justify-between gap-2 pb-1">
-        <span className="truncate text-xs text-muted">{game.label}</span>
+        <span className="truncate text-xs text-muted">{label}</span>
         <StatusBadge status={game.status} result={game.result} />
       </div>
       {bar('black')}

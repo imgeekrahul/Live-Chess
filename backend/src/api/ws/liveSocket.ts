@@ -3,6 +3,7 @@ import { Server, type Namespace } from 'socket.io';
 import {
   GameSubscribeSchema,
   MAX_SUBSCRIPTIONS_PER_SOCKET,
+  RoundSubscribeSchema,
   SOCKET_NAMESPACE,
   type ClientToServerEvents,
   type ServerToClientEvents,
@@ -33,14 +34,15 @@ const FORWARDED = new Set<string>([
   'game:end',
   'game:meta',
   'home:update',
+  'round:board',
   'viewers',
 ]);
 
 /** Maps a bus channel to the Socket.IO room that should receive it (KB 08 ↔ KB 07). */
 export function roomForChannel(channel: string): string | null {
   if (channel === 'live:home') return 'home';
-  const m = /^live:game:(.+)$/.exec(channel);
-  return m ? `game:${m[1]}` : null;
+  const m = /^live:(game|round):(.+)$/.exec(channel);
+  return m ? `${m[1]}:${m[2]}` : null;
 }
 
 export interface LiveSocketDeps {
@@ -105,6 +107,21 @@ export async function attachLiveSocket(
     });
 
     socket.on('home:unsubscribe', () => leave('home'));
+
+    socket.on('round:subscribe', async (payload, ack) => {
+      if (typeof ack !== 'function') return;
+      const parsed = RoundSubscribeSchema.safeParse(payload);
+      if (!parsed.success) return ack({ ok: false, error: 'BAD_REQUEST' });
+      const round = await store.getRound(parsed.data.roundId).catch(() => null);
+      if (!round) return ack({ ok: false, error: 'ROUND_NOT_FOUND' });
+      const err = join(`round:${round.id}`);
+      ack(err ? { ok: false, error: err } : { ok: true });
+    });
+
+    socket.on('round:unsubscribe', (payload) => {
+      const parsed = RoundSubscribeSchema.safeParse(payload);
+      if (parsed.success) leave(`round:${parsed.data.roundId}`);
+    });
   });
 
   const unsubscribe = await pubsub.subscribe('live:*', (channel, message) => {

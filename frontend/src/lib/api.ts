@@ -1,4 +1,4 @@
-import type { ApiError, GameState, LiveResponse } from '@chess/shared';
+import type { ApiError, GameState, LiveResponse, RoundResponse } from '@chess/shared';
 import { API_URL } from './config.ts';
 
 /** A non-2xx REST response, carrying the server's error envelope when there is one (KB 07). */
@@ -46,6 +46,8 @@ export async function getJson<T>(
 export const api = {
   getLive: (signal?: AbortSignal) => getJson<LiveResponse>('/api/live', signal),
   // `no-cache`: a game is refetched to fill a gap in live moves, so a cached copy is useless.
+  getRound: (roundId: string, signal?: AbortSignal) =>
+    getJson<RoundResponse>(`/api/rounds/${encodeURIComponent(roundId)}`, signal),
   getGame: (gameId: string, signal?: AbortSignal) =>
     getJson<GameState>(`/api/games/${encodeURIComponent(gameId)}`, signal, fetch, 'no-cache'),
 };

@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pino } from 'pino';
 import { MemoryPubSub, MemoryStore } from '../store/memoryStore.ts';
-import { opera, snapshot } from '../test/fixtures.ts';
+import { opera, round, snapshot } from '../test/fixtures.ts';
 import { Ingestor, featuredOrder } from './ingestor.ts';
 
 const moves = opera().moves;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-function setup(homeThrottleMs = 1000) {
+function setup(homeThrottleMs = 1000, roundBatchMs = 20) {
   const store = new MemoryStore();
   const pubsub = new MemoryPubSub();
   const bus: { channel: string; message: unknown }[] = [];
@@ -17,6 +17,7 @@ function setup(homeThrottleMs = 1000) {
     pubsub,
     logger: pino({ level: 'silent' }),
     homeThrottleMs,
+    roundBatchMs,
   });
   return { store, pubsub, bus, ingestor };
 }
@@ -81,6 +82,45 @@ describe('Ingestor', () => {
     expect(last.payload.featured[0]?.ply).toBe(3);
     expect((await store.getFeatured())[0]).toMatchObject({ gameId: 'g_1', label: 'Replay' });
     await ingestor.stop();
+  });
+
+  it('batches round board changes into one round:board per window, with board numbers', async () => {
+    const { store, bus, ingestor } = setup();
+    await ingestor.setRound(
+      round([
+        { board: 1, gameId: 'g_1' },
+        { board: 2, gameId: 'g_2' },
+      ]),
+    );
+    expect((await store.getRound('r_1'))?.boards).toHaveLength(2);
+
+    await ingestor.ingest(snapshot({ id: 'g_1', roundId: 'r_1', moves: moves.slice(0, 1) }));
+    await ingestor.ingest(snapshot({ id: 'g_1', roundId: 'r_1', moves: moves.slice(0, 2) }));
+    await ingestor.ingest(
+      snapshot({ id: 'g_2', sourceId: 'g_2', roundId: 'r_1', moves: moves.slice(0, 1) }),
+    );
+    await new Promise((r) => setTimeout(r, 60));
+
+    const roundMsgs = bus.filter((b) => b.channel === 'live:round:r_1');
+    expect(roundMsgs).toHaveLength(1);
+    const payload = roundMsgs[0]!.message as {
+      event: string;
+      payload: { boards: { gameId: string; board?: number; ply: number }[] };
+    };
+    expect(payload.event).toBe('round:board');
+    expect(payload.payload.boards.map((b) => [b.gameId, b.board, b.ply])).toEqual([
+      ['g_1', 1, 2],
+      ['g_2', 2, 1],
+    ]);
+  });
+
+  it('keeps finished rounds for 24 h only', async () => {
+    const { store, ingestor } = setup();
+    const spy = vi.spyOn(store, 'setRound');
+    await ingestor.setRound(round([], { status: 'finished' }));
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ status: 'finished' }), {
+      ttlMs: 86_400_000,
+    });
   });
 });
 

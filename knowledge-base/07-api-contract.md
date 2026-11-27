@@ -35,7 +35,18 @@ Base URL: `/api`. JSON everywhere. Times are ISO-8601 UTC strings; durations in 
 }
 ```
 
-`GET /api/rounds/:roundId`
+`GET /api/rounds/:roundId` — **as built (D-80, 2026-11-27)**, from the hot store; `standings`/`startsAt` come with Postgres:
+```json
+{
+  "round": { "id": "bcast-r-e9QH1cVl", "eventId": "bcast-t-E3UBW87f",
+             "eventName": "London Chess Classic 2026: Challengers", "name": "Round 2",
+             "status": "live", "sourceUrl": "https://lichess.org/broadcast/…", "updatedAt": "…" },
+  "games": [ { "gameId": "bcast-YimqDWX1", "board": 1, "roundId": "bcast-r-e9QH1cVl",
+               "white": {…}, "black": {…}, "fen": "…", "lastMove": "g6f6", "clocks": {…},
+               "status": "live", "result": "*", "ply": 84 } ]
+}
+```
+Original sketch:
 ```json
 {
   "id": "r_45", "eventId": "e_9", "name": "Round 5", "status": "live",
@@ -76,7 +87,7 @@ Limit: max ~20 active subscriptions per socket (reject more → prevents abuse).
 | `game:reset` | `game:{id}` | `{ gameId, state: GameState }` — move list changed; replace everything |
 | `game:end` | `game:{id}` | `{ gameId, result, termination }` |
 | `game:meta` | `game:{id}` | `{ gameId, white?, black?, status? }` — metadata change |
-| `round:board` | `round:{id}` | `{ gameId, fen, lastMove, clocks, result, ply }` — compact update for mini-boards |
+| `round:board` | `round:{id}` | **As built:** `{ roundId, boards: GameSummary[] }` — every board that changed in the last 500 ms (D-81) |
 | `home:update` | `home` | `{ featured?, events? }` |
 | `viewers` | `game:{id}` | `{ gameId, count }` — sent at most every 10 s |
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { ApiError, GameState, LiveResponse } from '@chess/shared';
+import type { ApiError, GameState, LiveResponse, RoundResponse } from '@chess/shared';
+import { toSummary } from '../../domain/gameState.ts';
 import type { FastifyInstance } from 'fastify';
 import type { Store } from '../../store/index.ts';
 
@@ -27,5 +28,32 @@ export function registerRoutes(app: FastifyInstance, store: Store): void {
     }
     reply.header('cache-control', 'public, max-age=1, stale-while-revalidate=5');
     return game;
+  });
+
+  app.get<{ Params: { roundId: string } }>('/api/rounds/:roundId', async (req, reply) => {
+    const id = GameIdSchema.safeParse(req.params.roundId);
+    if (!id.success) return reply.status(400).send(error('BAD_ROUND_ID', 'Invalid round id'));
+    const round = await store.getRound(id.data);
+    if (!round) {
+      return reply.status(404).send(error('ROUND_NOT_FOUND', `Round ${id.data} does not exist`));
+    }
+    const states = await store.getGames(round.boards.map((b) => b.gameId));
+    const games = round.boards.flatMap((b, i) => {
+      const state = states[i];
+      return state ? [toSummary(state, undefined, b.board)] : [];
+    });
+    const { id: roundId, eventId, eventName, name, status, sourceUrl, updatedAt } = round;
+    const info = {
+      id: roundId,
+      eventId,
+      eventName,
+      name,
+      status,
+      updatedAt,
+      ...(sourceUrl && { sourceUrl }),
+    };
+    reply.header('cache-control', 'public, max-age=2, stale-while-revalidate=5');
+    const body: RoundResponse = { round: info, games };
+    return body;
   });
 }

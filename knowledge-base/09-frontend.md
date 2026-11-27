@@ -26,6 +26,7 @@ frontend/src/
 
 ### Built so far (2026-11-27)
 `lib/api.ts` (typed fetch + `ApiRequestError`), `lib/socket.ts` (singleton), `lib/ticker.ts` (shared clock tick), `lib/useConnectionStatus.ts`, `lib/chess.ts`; `features/board/MiniBoard.tsx` + `boardTheme.ts`; `features/game/Clock`, `PlayerName`, `StatusBadge`; `features/live/GameCard`, `useLiveFeatured`; `components/ConnectionBanner`. react-chessboard v5 uses a single `options` prop (D-45).
+Round page (D-80..83): `features/round/` — `useLiveRound.ts` (REST + `round:board` merge), `roundBoards.ts` (pure merge/counts); `pages/RoundPage.tsx`.
 Engine (D-61..66): `features/engine/` — `uci.ts` (parse/format), `stockfish.ts` (Worker client), `EngineRunner.tsx` (lazy), `pv.ts` (chess.js, lazy chunk), `EvalBar`, `EnginePanel`, `engineStore.ts`; `frontend/engine.plugin.ts` serves `/engine/*`.
 Game page (D-51..56): `features/game/liveGame.ts` (pure logic), `gameStore.ts` (Zustand), `useLiveGame.ts`, `PlayerBar`, `MoveList`, `GameControls`; `features/board/Board.tsx`; `pages/GamePage.tsx`.
 

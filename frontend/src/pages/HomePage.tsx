@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { GameCard, GameCardSkeleton } from '../features/live/GameCard.tsx';
 import { useLiveFeatured } from '../features/live/useLiveFeatured.ts';
 
@@ -38,6 +39,14 @@ export function HomePage() {
           {data.featured.map((game) => (
             <li key={game.gameId}>
               <GameCard game={game} />
+              {game.roundId && (
+                <Link
+                  to={`/round/${encodeURIComponent(game.roundId)}`}
+                  className="mt-1 block text-right text-xs text-accent hover:underline"
+                >
+                  All boards of this round →
+                </Link>
+              )}
             </li>
           ))}
         </ul>

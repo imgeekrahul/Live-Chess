@@ -45,6 +45,7 @@ describe('ReplaySource', () => {
     const sink: SourceSink = {
       ingest: async (s) => void snaps.push(s),
       setFeatured: vi.fn(),
+      setRound: async () => {},
     };
     const src = new ReplaySource({
       files: [DEFAULT_FIXTURES[0]!],

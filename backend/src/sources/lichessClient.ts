@@ -26,6 +26,7 @@ export const BroadcastTopSchema = z.looseObject({
         name: z.string().min(1).max(200),
         ongoing: z.boolean().optional(),
         startsAt: z.number().optional(),
+        url: z.url().optional(),
       }),
     }),
   ),

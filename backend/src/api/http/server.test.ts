@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { pino } from 'pino';
 import { MemoryStore } from '../../store/memoryStore.ts';
-import { emptyGame } from '../../test/fixtures.ts';
+import { emptyGame, round } from '../../test/fixtures.ts';
 import type { Store } from '../../store/index.ts';
 import { buildServer, type App } from './server.ts';
 
@@ -70,5 +70,38 @@ describe('HTTP server', () => {
     const store = new MemoryStore();
     const res = await (await make(store)).inject('/api/live');
     expect(res.json()).toEqual({ featured: [] });
+  });
+
+  it('GET /api/rounds/:id returns round info and boards in order, 404 or 400', async () => {
+    const store = new MemoryStore();
+    await store.setGame(emptyGame('g_1'));
+    await store.setGame(emptyGame('g_2'));
+    await store.setRound(
+      round([
+        { board: 1, gameId: 'g_1' },
+        { board: 2, gameId: 'g_2' },
+        { board: 3, gameId: 'gone' },
+      ]),
+    );
+    const a = await make(store);
+    const res = await a.inject('/api/rounds/r_1');
+    expect(res.statusCode).toBe(200);
+    const body = res.json<{
+      round: Record<string, unknown>;
+      games: { gameId: string; board: number }[];
+    }>();
+    expect(body.round).toMatchObject({
+      id: 'r_1',
+      eventName: 'Test Open',
+      name: 'Round 1',
+      status: 'live',
+    });
+    expect(body.round.boards).toBeUndefined();
+    expect(body.games.map((g) => [g.gameId, g.board])).toEqual([
+      ['g_1', 1],
+      ['g_2', 2],
+    ]);
+    expect((await a.inject('/api/rounds/nope')).statusCode).toBe(404);
+    expect((await a.inject('/api/rounds/bad%20id')).statusCode).toBe(400);
   });
 });
