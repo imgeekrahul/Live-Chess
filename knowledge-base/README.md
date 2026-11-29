@@ -28,6 +28,7 @@ Read in order the first time. After that, each file stands alone as a reference.
 | 14 | [Glossary](14-glossary.md) | Chess and technical terms |
 | 15 | [Decision log](15-decisions.md) | Dated decisions taken with the product owner (read this first when resuming work) |
 | 16 | [Design](16-design.md) | Approved design board: look, viewer screens, admin screens, data per screen |
+| 17 | [Hosting costs](17-hosting-costs.md) | Minimum launch cost: Vercel vs AWS vs GCP, plus domain |
 
 ## One-paragraph summary
 

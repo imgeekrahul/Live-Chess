@@ -2,6 +2,12 @@
 
 Decisions taken with the product owner. Newest first. When a decision here conflicts with older text elsewhere in the knowledge base, **this file wins** (and the other file should be fixed).
 
+## 2026-11-28 — Hosting cost comparison
+
+| # | Topic | Decision | Why |
+|---|-------|----------|-----|
+| D-100 | Hosting cost (launch only) | Estimate in [17-hosting-costs](17-hosting-costs.md), bare minimum at launch: Vercel Pro ~$20–28/mo (as configured), AWS Lightsail single VM ~$7–12/mo, GCP VM ~$0–15/mo; `.com` domain ~$15/yr. Growth/scale scenarios, developer time and optional extras dropped. Provider/plan choice is the owner's. | Owner: startup, only the initial cost matters; "cut-to-cut" costs only. |
+
 ## 2026-11-27 — Design revamp (owner approved the design board)
 
 | # | Topic | Decision | Why |
